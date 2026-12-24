@@ -28,7 +28,7 @@
   </view>
 
   <view class="links">
-    <button class="btn ghost" bindtap="goSocial">好友串门</button>
+    <button class="btn ghost" bindtap="goSocial">境邻串门</button>
     <button class="btn ghost" bindtap="goGrowth">成长任务</button>
     <button class="btn ghost" bindtap="goShelter">架认领</button>
     <button class="btn ghost" bindtap="goSettings">设置</button>

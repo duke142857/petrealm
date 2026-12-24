@@ -77,7 +77,7 @@ export function registerSocialRoutes(app: FastifyInstance, ctx: AppContext) {
           ctx.store,
           target.owner_id,
           "friend_request",
-          "新的好友申请",
+          "新的境邻申请",
           `${pack.world.realm_id} 想加你为好友`,
         );
         ctx.persist();

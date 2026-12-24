@@ -11,7 +11,8 @@
 | 5.18 衰老 | life_scale、`real_age`、自然终老 | `aging.ts` `gameConfig.ts` |
 | 5.5 墓碑 | neglect / natural_aging | `tombstone.ts` + 纪念 `world/memorial` |
 | 5.6 串门 | 云端状态机 | `visit.ts` `socialRoutes.ts` |
-| A-08 好友赠送 | transfer_count、cooldown | `transfer.ts` `gift-transfer` API |
+| A-08 境邻赠宠 | transfer_count、cooldown | `transfer.ts` `gift-transfer` API |
+| A-20 境邻赠礼 | 消耗品转送 | **待实现**（PRD **5.32.2**） |
 | 5.19 S0 | 架认领 | `shelter.ts` `shelterRoutes.ts` |
 | 5.12 NFC | block_uid 表 + 喂粮 | `nfc.ts` `pet/nfc-feed` |
 | 5.8 配置 | 灰度 life_scale | `GET /api/v1/config` |

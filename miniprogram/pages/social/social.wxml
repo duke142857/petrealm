@@ -2,15 +2,15 @@
   <view class="card">
     <text class="label">我的宠·境 ID</text>
     <text class="id">{{realmId}}</text>
-    <text class="helper">好友用此 ID 找到你这一方小世界</text>
+    <text class="helper">境邻用此 ID 找到你这一方小世界</text>
   </view>
 
   <view class="card">
-    <input class="input" placeholder="输入好友宠·境 ID" value="{{friendId}}" bindinput="onFriendId" />
-    <button class="btn" bindtap="onAddFriend">加好友</button>
+    <input class="input" placeholder="输入境邻的宠·境 ID" value="{{friendId}}" bindinput="onFriendId" />
+    <button class="btn" bindtap="onAddFriend">加境邻</button>
   </view>
 
-  <view class="section-title">好友</view>
+  <view class="section-title">境邻</view>
   <block wx:for="{{friends}}" wx:key="friendship_id">
     <view class="row">
       <text>{{item.label}}</text>
