@@ -13,6 +13,7 @@ import type {
   ShopOrder,
   Tombstone,
   Transaction,
+  NfcBlockBinding,
   Visit,
   World,
 } from "@petrealm/shared";
@@ -74,4 +75,7 @@ export class MemoryStore {
   shelterListings = new Map<string, ShelterListing>();
 
   orderKeys = new Set<string>();
+
+  /** key = block_uid */
+  nfcBlockBindings = new Map<string, NfcBlockBinding>();
 }

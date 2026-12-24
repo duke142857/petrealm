@@ -70,6 +70,10 @@ export async function loadStoreFromDb(
   store.settings = (await loadJsonMap(client, "settings")) as never;
   store.portraitJobs = (await loadJsonMap(client, "portrait_jobs")) as never;
   store.shelterListings = (await loadJsonMap(client, "shelter_listings")) as never;
+  store.nfcBlockBindings = (await loadJsonMap(
+    client,
+    "nfc_block_bindings",
+  )) as never;
 
   store.openIdToAccountId = await loadStringMap(client, "open_id_index");
   store.ownerToWorldId = await loadStringMap(client, "owner_world_index");
@@ -181,6 +185,7 @@ export async function saveStoreToDb(
       "shelter_listings",
       store.shelterListings,
     );
+    await flushJsonMap(client, "nfc_block_bindings", store.nfcBlockBindings);
 
     const sessionMap: JsonMap = new Map();
     for (const [token, session] of store.sessions) {

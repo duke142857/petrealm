@@ -7,6 +7,8 @@ import {
   BREEDING_ENABLED,
   completePortraitJob,
   lookupBlock,
+  bindOrAssertNfcBlock,
+  NfcBlockBindError,
   patchPetLegacy,
   queuePortraitJob,
   assertPetEnabled,
@@ -440,6 +442,19 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
     let pet = ctx.store.pets.get(pet_id!);
     if (!pet || pet.owner_id !== account_id) {
       return reply.code(404).send({ error: "pet_not_found" });
+    }
+    try {
+      bindOrAssertNfcBlock(
+        ctx.store.nfcBlockBindings,
+        block_uid!,
+        world_id,
+        account_id,
+      );
+    } catch (e) {
+      if (e instanceof NfcBlockBindError) {
+        return reply.code(403).send({ error: e.code });
+      }
+      throw e;
     }
     if (block.item_sku !== "medicine_pack") {
       tryConsumeSku(ctx.store, account_id, block.item_sku, 1);

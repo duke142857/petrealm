@@ -375,3 +375,11 @@ export interface NfcBlockDef {
   feed_bonus: number;
   label: string;
 }
+
+/** 实体 NFC 块与单方 World（方寸）一对一；5.12.4 */
+export interface NfcBlockBinding {
+  block_uid: string;
+  world_id: string;
+  owner_id: string;
+  bound_at: string;
+}

@@ -27,6 +27,7 @@ export * from "./transfer";
 export * from "./shelter";
 export * from "./portrait";
 export * from "./nfc";
+export * from "./nfcBind";
 export * from "./breeding";
 export * from "./petLegacy";
 export * from "./motion";
