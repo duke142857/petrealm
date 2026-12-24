@@ -162,6 +162,10 @@ export interface WeatherCache {
   temp_c: number;
   icon: string;
   fetched_at: string;
+  /** 当地日出 HH:mm（5.25 背光） */
+  sunrise_local?: string;
+  /** 当地日落 HH:mm */
+  sunset_local?: string;
 }
 
 export interface FeedSchedule {

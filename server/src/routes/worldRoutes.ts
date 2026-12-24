@@ -8,6 +8,9 @@ import {
   mockWeatherForCity,
   patchPetLegacy,
   setDefaultVisitHostRealmId,
+  computeRhythmForWorld,
+  applyLightOverride,
+  type LightOverride,
 } from "@petrealm/shared";
 import type { FastifyInstance } from "fastify";
 import { requireAccount } from "../authMiddleware";
@@ -44,7 +47,8 @@ export function registerWorldRoutes(app: FastifyInstance, ctx: AppContext) {
           pack.world.timezone_offset_min,
         )
       : null;
-  const default_visit_host_realm_id = getDefaultVisitHostRealmId(pack.world);
+    const default_visit_host_realm_id = getDefaultVisitHostRealmId(pack.world);
+    const rhythm = computeRhythmForWorld(new Date(), pack.world, pet);
     return {
       world: pack.world,
       pet,
@@ -52,10 +56,36 @@ export function registerWorldRoutes(app: FastifyInstance, ctx: AppContext) {
       inventory: listInventory(ctx.store, account_id),
       tombstones,
       meal_status,
+      rhythm,
       default_visit_host_realm_id,
       schema_version: SCHEMA_VERSION,
     };
   });
+
+  app.post<{ Body: { mode: LightOverride } }>(
+    "/api/v1/world/light",
+    async (req, reply) => {
+      const account_id = requireAccount(ctx, req, reply);
+      if (!account_id) {
+        return;
+      }
+      const mode = req.body?.mode;
+      if (mode !== "auto" && mode !== "on" && mode !== "off") {
+        return reply.code(400).send({ error: "invalid_mode" });
+      }
+      const pack = getWorldForOwner(ctx.store, account_id)!;
+      const next = {
+        ...pack.world,
+        ambient_config: applyLightOverride(pack.world.ambient_config, mode),
+        sync_version: pack.world.sync_version + 1,
+        updated_at: new Date().toISOString(),
+      };
+      ctx.store.worlds.set(pack.world_id, next);
+      ctx.persist();
+      const rhythm = computeRhythmForWorld(new Date(), next, null);
+      return { world: next, rhythm, schema_version: SCHEMA_VERSION };
+    },
+  );
 
   app.post<{ Body: { realm_id?: string | null } }>(
     "/api/v1/world/visit-default",

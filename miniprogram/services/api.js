@@ -162,6 +162,13 @@ function visitStart(hostRealmId, guestPetId, idempotencyKey) {
   });
 }
 
+function setWorldLight(mode) {
+  return request("/api/v1/world/light", {
+    method: "POST",
+    data: { mode },
+  });
+}
+
 function setVisitDefault(realmId) {
   return request("/api/v1/world/visit-default", {
     method: "POST",
@@ -308,6 +315,7 @@ module.exports = {
   friendAccept,
   visitStart,
   setVisitDefault,
+  setWorldLight,
   visitNfc,
   visitAccept,
   visitReturn,

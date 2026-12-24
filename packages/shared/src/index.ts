@@ -6,6 +6,8 @@ export * from "./feedFeedback";
 export * from "./externalSound";
 export * from "./userCopy";
 export * from "./visitPrefs";
+export * from "./solar";
+export * from "./lightControl";
 export * from "./clean";
 export * from "./tick";
 export * from "./petFactory";

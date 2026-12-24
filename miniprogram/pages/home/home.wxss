@@ -57,6 +57,12 @@
   color: #e8ecf0;
 }
 
+.light-actions {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+
 .card {
   background: #1a2332;
   border-radius: 24rpx;

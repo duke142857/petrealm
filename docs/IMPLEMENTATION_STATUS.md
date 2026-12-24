@@ -16,7 +16,7 @@
 | 5.9 陌生外声 | 狗吠/猫静默 | `externalSound.ts` · 心跳 `sound_event` |
 | 常串境邻 | 默认 host | `visitPrefs.ts` · `/world/visit-default` |
 | 用户文案 | FEEDBACK_COPY | `userCopy.ts` + 小程序 `utils/userCopy.js` |
-| 5.25 背光/作息 | day off · eve glow · sleep off | `rhythm.ts` · `desired.rhythm` · 可选 `als_lux` |
+| 5.25 背光/作息 | 日出–日落白天关 · 日落–22:00 柔光 · 22:00 熄 · 手动 on/off/auto | `solar.ts` · `rhythm.ts` · `lightControl` · `POST /world/light` · `als_lux` |
 | A-08 境邻赠宠 | transfer_count、cooldown | `transfer.ts` `gift-transfer` API |
 | A-20 境邻赠礼 | send/accept/decline/cancel、限额、24h | `giftRoutes.ts` `neighborGift.ts`、商城/境邻 UI |
 | 5.19 S0 | 架认领 | `shelter.ts` `shelterRoutes.ts` |

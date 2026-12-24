@@ -11,6 +11,8 @@ Page({
     tombstones: [],
     dizzyLabel: "",
     mealSummary: "",
+    rhythmHint: "",
+    lightOverride: "auto",
   },
 
   dizzyText(tier) {
@@ -56,6 +58,10 @@ Page({
         tombstones: res.tombstones || [],
         dizzyLabel: tier && tier !== "none" ? this.dizzyText(tier) : "",
         mealSummary: res.meal_status ? res.meal_status.summary_zh : "",
+        rhythmHint: res.rhythm
+          ? `亮灯 ${res.rhythm.sunrise_local}–${res.rhythm.sunset_local} 关 · ${res.rhythm.bedtime_local} 熄`
+          : "",
+        lightOverride: res.rhythm ? res.rhythm.light_override : "auto",
       });
     });
   },
@@ -119,6 +125,21 @@ Page({
           (err && err.message_zh) || messageForError(err && err.error);
         wx.showToast({ title: msg, icon: "none" });
       });
+  },
+
+  onLight(e) {
+    const mode = e.currentTarget.dataset.mode;
+    api
+      .setWorldLight(mode)
+      .then((res) => {
+        this.setData({
+          lightOverride: res.rhythm.light_override,
+          rhythmHint: `已切为 ${
+            mode === "auto" ? "自动" : mode === "on" ? "开灯" : "关灯"
+          }`,
+        });
+      })
+      .catch(() => wx.showToast({ title: "设置失败", icon: "none" }));
   },
 
   onClean() {
