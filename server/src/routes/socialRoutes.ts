@@ -368,7 +368,7 @@ export function registerSocialRoutes(app: FastifyInstance, ctx: AppContext) {
         target.owner_id,
         "gift_transfer",
         "收到赠宠",
-        `${pet.name} 来到了你的小宠界`,
+        `${pet.name} 来到了你的宠·境`,
       );
       ctx.persist();
       return { pet: transferred, schema_version: SCHEMA_VERSION };
