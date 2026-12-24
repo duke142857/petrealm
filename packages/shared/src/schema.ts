@@ -403,7 +403,7 @@ export interface NfcBlockDef {
   label: string;
 }
 
-/** 实体 NFC 块与单方 World（方寸）一对一；5.12.4 */
+/** 实体 NFC 块与单方宠·境 World 一对一；5.12.4 */
 export interface NfcBlockBinding {
   block_uid: string;
   world_id: string;

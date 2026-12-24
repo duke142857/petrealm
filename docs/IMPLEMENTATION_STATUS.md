@@ -15,7 +15,7 @@
 | A-20 境邻赠礼 | send/accept/decline/cancel、限额、24h | `giftRoutes.ts` `neighborGift.ts`、商城/境邻 UI |
 | 5.19 S0 | 架认领 | `shelter.ts` `shelterRoutes.ts` |
 | 5.12 NFC | block_uid 表 + 喂粮 | `nfc.ts` `pet/nfc-feed` |
-| 5.12.4 一方一块 | `NfcBlockBinding` | `nfcBind.ts` + `nfc_block_bindings` 持久化 |
+| 5.12.4 一方宠·境 | `NfcBlockBinding` | `nfcBind.ts` + `nfc_block_bindings` 持久化 |
 | 5.8 配置 | 灰度 life_scale | `GET /api/v1/config` |
 | 5.24–5.28 | 分享/作息/节日/成就/首周 | 已有 engagement 域 |
 | 10.x 商城 | SKU、下单、库存、mock/微信预下单桩 | `shopCatalog.ts` `shopRoutes.ts` |

@@ -10,7 +10,7 @@ export class NfcBlockBindError extends Error {
   }
 }
 
-/** 首次靠近生效时绑定当前 world；已绑其他方寸则拒绝 */
+/** 首次靠近生效时绑定当前宠·境 world；已绑其他界则拒绝 */
 export function bindOrAssertNfcBlock(
   bindings: Map<string, NfcBlockBinding>,
   block_uid: string,
