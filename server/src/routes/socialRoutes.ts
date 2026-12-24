@@ -22,6 +22,8 @@ import {
   findGuestInProgressVisit,
   resolveVisitNfcAction,
   NfcBlockBindError,
+  resolveVisitHostRealmId,
+  rememberVisitHost,
   applyGiftTransfer,
   resolveGameConfig,
   patchPetLegacy,
@@ -33,6 +35,17 @@ import type { AppContext } from "../context";
 import { enqueueNotify } from "../notify";
 import { getWorldForOwner } from "../worldHelpers";
 import { realmIdFromBody } from "../realmIdBody";
+
+function friendshipsForWorld(
+  ctx: AppContext,
+  world_id: string,
+): import("@petrealm/shared").Friendship[] {
+  return [...ctx.store.friendships.values()].filter(
+    (f) =>
+      (f.world_id_a === world_id || f.world_id_b === world_id) &&
+      f.relation_status !== "revoked",
+  );
+}
 
 export function registerSocialRoutes(app: FastifyInstance, ctx: AppContext) {
   app.get("/api/v1/friends", async (req, reply) => {
@@ -197,10 +210,25 @@ export function registerSocialRoutes(app: FastifyInstance, ctx: AppContext) {
       return;
     }
     const body = req.body ?? {};
-    const host_realm_id = realmIdFromBody(body, "host_realm_id", "host_micropet_id");
+    const guestPack = getWorldForOwner(ctx.store, account_id)!;
+    let host_realm_id = realmIdFromBody(
+      body,
+      "host_realm_id",
+      "host_micropet_id",
+    );
+    if (!host_realm_id) {
+      host_realm_id = resolveVisitHostRealmId(
+        guestPack.world,
+        null,
+        friendshipsForWorld(ctx, guestPack.world_id),
+        ctx.store.realmIdToWorldId,
+      );
+    }
     const { guest_pet_id, planned_duration_min, idempotency_key } = body;
     if (!host_realm_id || !guest_pet_id || !idempotency_key) {
-      return reply.code(400).send({ error: "invalid_body" });
+      return reply
+        .code(400)
+        .send({ error: "host_realm_and_pet_required" });
     }
     if (ctx.store.visitKeys.has(idempotency_key)) {
       const existing = [...ctx.store.visits.values()].find(
@@ -208,7 +236,6 @@ export function registerSocialRoutes(app: FastifyInstance, ctx: AppContext) {
       );
       return { visit: existing, duplicate: true, schema_version: SCHEMA_VERSION };
     }
-    const guestPack = getWorldForOwner(ctx.store, account_id)!;
     const host_world_id = ctx.store.realmIdToWorldId.get(host_realm_id);
     if (!host_world_id) {
       return reply.code(404).send({ error: "host_not_found" });
@@ -235,6 +262,16 @@ export function registerSocialRoutes(app: FastifyInstance, ctx: AppContext) {
       });
       ctx.store.visits.set(visit.visit_id, visit);
       ctx.store.visitKeys.add(idempotency_key);
+      const guestWorldNext = {
+        ...guestPack.world,
+        ambient_config: rememberVisitHost(
+          guestPack.world.ambient_config,
+          host_realm_id,
+        ),
+        sync_version: guestPack.world.sync_version + 1,
+        updated_at: new Date().toISOString(),
+      };
+      ctx.store.worlds.set(guestPack.world_id, guestWorldNext);
       enqueueNotify(
         ctx.store,
         host.owner_id,
@@ -356,11 +393,19 @@ export function registerSocialRoutes(app: FastifyInstance, ctx: AppContext) {
       return { visit: done, action, schema_version: SCHEMA_VERSION };
     }
 
-    const host_realm_id = realmIdFromBody(
+    let host_realm_id = realmIdFromBody(
       body,
       "host_realm_id",
       "host_micropet_id",
     );
+    if (!host_realm_id) {
+      host_realm_id = resolveVisitHostRealmId(
+        world,
+        null,
+        friendshipsForWorld(ctx, world.world_id),
+        ctx.store.realmIdToWorldId,
+      );
+    }
     const active_pet_id = guest_pet_id ?? world.active_pet_id;
     if (!host_realm_id || !active_pet_id) {
       return reply.code(400).send({ error: "host_realm_and_pet_required" });
@@ -399,6 +444,15 @@ export function registerSocialRoutes(app: FastifyInstance, ctx: AppContext) {
       });
       ctx.store.visits.set(visit.visit_id, visit);
       ctx.store.visitKeys.add(idempotency_key);
+      ctx.store.worlds.set(world.world_id, {
+        ...world,
+        ambient_config: rememberVisitHost(
+          world.ambient_config,
+          host_realm_id,
+        ),
+        sync_version: world.sync_version + 1,
+        updated_at: new Date().toISOString(),
+      });
       enqueueNotify(
         ctx.store,
         host.owner_id,

@@ -149,14 +149,32 @@ function friendAccept(friendshipId) {
 }
 
 function visitStart(hostRealmId, guestPetId, idempotencyKey) {
+  const data = {
+    guest_pet_id: guestPetId,
+    idempotency_key: idempotencyKey,
+  };
+  if (hostRealmId && String(hostRealmId).trim()) {
+    data.host_realm_id = String(hostRealmId).trim();
+  }
   return request("/api/v1/visit/start", {
     method: "POST",
-    data: {
-      host_realm_id: hostRealmId,
-      guest_pet_id: guestPetId,
-      idempotency_key: idempotencyKey,
-    },
+    data,
   });
+}
+
+function setVisitDefault(realmId) {
+  return request("/api/v1/world/visit-default", {
+    method: "POST",
+    data: { realm_id: realmId || null },
+  });
+}
+
+function visitNfc(eventId, blockUid, hostRealmId) {
+  const data = { event_id: eventId, block_uid: blockUid };
+  if (hostRealmId && String(hostRealmId).trim()) {
+    data.host_realm_id = String(hostRealmId).trim();
+  }
+  return request("/api/v1/visit/nfc", { method: "POST", data });
 }
 
 function visitAccept(visitId) {
@@ -289,6 +307,8 @@ module.exports = {
   friendRequest,
   friendAccept,
   visitStart,
+  setVisitDefault,
+  visitNfc,
   visitAccept,
   visitReturn,
   fetchActiveVisits,

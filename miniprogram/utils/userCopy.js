@@ -1,0 +1,30 @@
+/** 与 packages/shared/src/userCopy.ts 保持同步 */
+const USER_COPY_ZH = {
+  pet_already_full: "它已经饱了，扒着碗不肯再吃",
+  meal_daily_limit: "今日正餐次数够了，想吃等下一餐",
+  meal_too_soon: "距离上一餐还不久，先陪它玩玩",
+  bare_host_no_feed: "先接一只宠物回家，才能喂食",
+  bare_host_no_clean: "裸机模式不能清理",
+  friendship_required: "先加为境邻，才能串门",
+  device_offline: "对方方块未联网，稍后再串",
+  host_not_found: "找不到这方宠·境 ID",
+  realm_not_found: "没有这个宠·境 ID",
+  host_realm_and_pet_required: "请指定去谁家，或设置常串境邻",
+  no_pending_invite: "当前没有待接待的串门邀约",
+  no_active_visit: "宠物现在不在家串门",
+  block_bound_to_other_world: "这块 NFC 已属于另一方宠·境",
+  use_visit_nfc: "这是串门门牌，请用串门贴块流程",
+  not_visit_block: "这不是串门门牌块",
+  active_neighbor_required: "须为已激活的境邻",
+  invalid_visit_state: "串门状态已变化，请刷新",
+  http_error: "网络异常，请稍后再试",
+};
+
+function messageForError(code) {
+  if (!code) {
+    return "操作失败";
+  }
+  return USER_COPY_ZH[code] || `暂时无法完成（${code}）`;
+}
+
+module.exports = { USER_COPY_ZH, messageForError };

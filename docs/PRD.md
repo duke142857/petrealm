@@ -10,7 +10,7 @@
 | 工程代号 / npm | **PetRealm**（slug `petrealm`）· `@petrealm/*`；**不用中文拼音**作仓库名；Git 远程 / 本地文件夹可暂仍为 `micropet` |
 | 曾用工程名 | **MicroPet**、`micropet_id`（已废弃，见 **§2.0.2**） |
 | 曾用对外名 | 微宠 · 小宠界；方宠 · 小宠界（仅文档过渡） |
-| 文档版本 | **V3.5.8** 统一真源 · **全量交付规格** |
+| 文档版本 | **V3.5.9** 统一真源 · **全量交付规格** |
 | 对外文案 lockup | [`docs/BRAND_COPY.md`](./BRAND_COPY.md)（电商 / 小程序 / 包装） |
 | 日期 | 2026-12-24 |
 | 文档 Owner | 广州盛益昌科技有限公司（产品 / 开发 / 测试一体） |
@@ -73,6 +73,7 @@
 | V3.5.6 | **5.6.1** 线下邻境嗅边 + 串门 **进出动效**；邻座 BLE 不替代 Visit 授权 |
 | V3.5.7 | **5.6.1** 邻边 **自动感应**（取消手动左/右）；**6.2.8** 侧向近场 |
 | V3.5.8 | **5.6.2** 串门 **NFC 门牌块**；**5.11.3** 分餐；**5.33** 体验彩蛋入库 |
+| V3.5.9 | **5.9** 陌生外声仅狗吠；**FEEDBACK_COPY**；餐次卡/拒喂/常串境邻 |
 
 > **为何整合为一份？** 双文档会导致 Visit 时长、章节号（两个 4.7/7.4/9.1）、H-03 优先级不一致。工程规格与产品验收应在同一版本闭环。**Word（`投影宠物…docx`）仅作历史归档或从本 Markdown 导出，不再单独改版本。**
 
@@ -1592,6 +1593,7 @@ Visit 状态机扩展展示相（`visit_display_phase`，由云下发 **6.5** `v
 | 生病轻 / 中 | 虚弱呜声 | 小声喵 | P1 | severe 几乎不叫 |
 | 口令「过来」成功 | 回应吠 | 短喵 | P1 | 5.3 |
 | 串门见到客宠 | 社交吠（短） | 示威/好奇喵 | P1 | 二阶段串门 |
+| **环境陌生声**（门外谈话、陌生动物声等，**P1+ 麦克风/置信度**） | **警戒短吠** 1–2 声 | **仅竖耳/尾尖微动，不叫** | P1 | 猫狗差异；**鱼/其他无**；夜间遵守静音 |
 | 抚摸顶面撸宠（H-02） | 呼噜式哼唧（狗） | **呼噜** 持续音 | P0 | 与单击喂区分；猫可循环呼噜 |
 | **摇晃晕厥**（5.30） | 轻哼 | 轻哼 | P1 | `moderate` 起；`severe` 可极短 `thud`；频控 |
 | 夜间 22:00–8:00 | **静音模式**：仅动画，默认不吠 | 同左 | P0 | 设置可关（A-10） |
@@ -1703,9 +1705,10 @@ Visit 状态机扩展展示相（`visit_display_phase`，由云下发 **6.5** `v
 | **饥饿例外** | `hunger<25` 或 `hunger_alert` 时允许 **加餐**，份量缩至 **≤12**，仍记餐次 |
 | **首顿** | `feed_count=0` 新手引导 **不拦** |
 | **定时喂** | A-13 到点若被拒 → **跳过本次** 并记日志，不堆叠连喂 |
-| **展示** | 小程序状态卡：**「今日 1/2 餐」**、下一餐建议时刻（本地时区） |
+| **展示** | 小程序 **餐次状态卡**（`GET /world/me` → `meal_status.summary_zh`）；拒喂同步 `feed_feedback` 至 **desired** |
+| **常串境邻** | `ambient_config.default_visit_host_realm_id`；`POST /world/visit-default`；串门/visit/nfc **可省略 host** |
 
-实现：`mealPlan.ts` · `Pet.flags.meal_day` / `meals_today` / `last_meal_at` · **5.8** 可改表。
+实现：`mealPlan.ts` · `userCopy.ts` · [`FEEDBACK_COPY.md`](./FEEDBACK_COPY.md) · **5.8** 可改表。
 
 ---
 
@@ -2070,7 +2073,8 @@ Plus **不加功能**，加 **可视面积、亮度冗余与配件溢价**；Std
 | | 心跳可选 **`motion{ intensity, window_sec, shaking }`**（**5.30**）；云返回更新后的 `motion` 表现 |
 | | 心跳可选 **`power{ ac_present, battery_pct, charging }`**（**6.4.1**）；`ac_present` 表示外部 5V 有效 |
 | | 喂食事件：`event_id`（**幂等**）, `pet_id`, `feed_source`, `prop_block_id?`, `ts` — 重复 `event_id` 只生效一次（5.11） |
-| **云 → 设备** | `{host_mode, display_mode, status, target_state, weather{…}, weather_src, outfit, explore_venue_id, ambient{…}, motion{…}, visit{ visit_id, role, phase, peer_realm_label, border, guest_pet_id?, planned_end_ts }（**5.6.1**）, rhythm, celebration, ts}` |
+| **云 → 设备** | `feed_feedback{ code, animation: bowl_push_away, message_zh, until }`（拒喂 **5.11.3**）；其余同前 `visit{…}`、`motion{…}`… |
+| **设备 → 云** | 可选 `sound_event{ kind: external_unfamiliar, confidence }` → 响应 `sound_response{ vocal, animation }`（**5.9**） |
 | | `ambient.projection`（**5.31**）：`enabled`, `sink`, `layout`, `child_mode`, `session_cap_min`；投影端与方块 **同一 `pet_id` 动作版本** |
 | **客户端 → 云** | 命名、画像、购买、串门、转让、注销：REST + **幂等键** |
 | **同步时序** | 本地写入 → 本地生效 → 入队 → 联网指数退避重试 → 云端合并 |
@@ -2672,4 +2676,4 @@ Plus **不加功能**，加 **可视面积、亮度冗余与配件溢价**；Std
 
 ---
 
-*— 文档结束 · V3.5.8 —*
+*— 文档结束 · V3.5.9 —*

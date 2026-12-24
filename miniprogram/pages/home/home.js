@@ -1,6 +1,7 @@
 const api = require("../../services/api");
 const session = require("../../utils/session");
 const { newEventId } = require("../../utils/id");
+const { messageForError } = require("../../utils/userCopy");
 
 Page({
   data: {
@@ -9,6 +10,7 @@ Page({
     weather: null,
     tombstones: [],
     dizzyLabel: "",
+    mealSummary: "",
   },
 
   dizzyText(tier) {
@@ -53,6 +55,7 @@ Page({
         weather: res.world.weather_cache,
         tombstones: res.tombstones || [],
         dizzyLabel: tier && tier !== "none" ? this.dizzyText(tier) : "",
+        mealSummary: res.meal_status ? res.meal_status.summary_zh : "",
       });
     });
   },
@@ -112,7 +115,8 @@ Page({
         wx.showToast({ title: "已喂食", icon: "success" });
       })
       .catch((err) => {
-        const msg = err && err.error === "bare_host_no_feed" ? "请先激活宠物" : "喂食失败";
+        const msg =
+          (err && err.message_zh) || messageForError(err && err.error);
         wx.showToast({ title: msg, icon: "none" });
       });
   },

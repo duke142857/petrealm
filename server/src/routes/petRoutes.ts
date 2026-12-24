@@ -3,6 +3,8 @@ import {
   applyClean,
   applyFeed,
   FeedRejectedError,
+  feedRejectMessage,
+  writeFeedRejectFeedback,
   applyMedicine,
   breedingUnavailableReason,
   BREEDING_ENABLED,
@@ -144,7 +146,19 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
       });
     } catch (e) {
       if (e instanceof FeedRejectedError) {
-        return reply.code(409).send({ error: e.code });
+        const msg = feedRejectMessage(e.code);
+        ctx.store.worlds.set(world_id, {
+          ...world,
+          ambient_config: writeFeedRejectFeedback(
+            world.ambient_config,
+            e.code,
+            msg,
+          ),
+          sync_version: world.sync_version + 1,
+          updated_at: new Date().toISOString(),
+        });
+        ctx.persist();
+        return reply.code(409).send({ error: e.code, message_zh: msg });
       }
       throw e;
     }
@@ -481,7 +495,19 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
       });
     } catch (e) {
       if (e instanceof FeedRejectedError) {
-        return reply.code(409).send({ error: e.code });
+        const msg = feedRejectMessage(e.code);
+        ctx.store.worlds.set(world_id, {
+          ...world,
+          ambient_config: writeFeedRejectFeedback(
+            world.ambient_config,
+            e.code,
+            msg,
+          ),
+          sync_version: world.sync_version + 1,
+          updated_at: new Date().toISOString(),
+        });
+        ctx.persist();
+        return reply.code(409).send({ error: e.code, message_zh: msg });
       }
       throw e;
     }

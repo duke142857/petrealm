@@ -98,6 +98,58 @@ export function assessFeed(
   return { plan, hunger_delta, snack_override };
 }
 
+export interface MealStatusCard {
+  meals_today: number;
+  max_meals_per_day: number;
+  next_meal_hint_at: string | null;
+  summary_zh: string;
+}
+
+export function buildMealStatusCard(
+  pet: Pet,
+  now: Date,
+  timezone_offset_min = 480,
+): MealStatusCard {
+  const plan = mealPlanForAge(pet.real_age);
+  const day = ymdForOffset(now, timezone_offset_min);
+  const flags = { ...pet.flags };
+  if (flags.meal_day !== day) {
+    flags.meals_today = 0;
+  }
+  const meals_today = flags.meals_today ?? 0;
+  let next_meal_hint_at: string | null = null;
+  if (flags.last_meal_at && meals_today < plan.max_meals_per_day) {
+    const nextMs =
+      new Date(flags.last_meal_at).getTime() +
+      plan.min_hours_between_meals * 3_600_000;
+    if (nextMs > now.getTime()) {
+      next_meal_hint_at = new Date(nextMs).toISOString();
+    }
+  }
+  let summary_zh = `今日 ${meals_today}/${plan.max_meals_per_day} 餐`;
+  if (next_meal_hint_at) {
+    const hint = formatLocalTime(next_meal_hint_at, timezone_offset_min);
+    summary_zh += ` · 下一餐约 ${hint}`;
+  } else if (meals_today >= plan.max_meals_per_day) {
+    summary_zh += " · 正餐已满";
+  } else if (pet.hunger >= plan.satiety_reject_above) {
+    summary_zh += " · 现在挺饱";
+  }
+  return {
+    meals_today,
+    max_meals_per_day: plan.max_meals_per_day,
+    next_meal_hint_at,
+    summary_zh,
+  };
+}
+
+function formatLocalTime(iso: string, offset_min: number): string {
+  const d = new Date(new Date(iso).getTime() + offset_min * 60_000);
+  const h = String(d.getUTCHours()).padStart(2, "0");
+  const m = String(d.getUTCMinutes()).padStart(2, "0");
+  return `${h}:${m}`;
+}
+
 export function mealFlagsAfterFeed(
   pet: Pet,
   now: Date,

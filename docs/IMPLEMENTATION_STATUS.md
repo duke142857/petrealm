@@ -12,7 +12,10 @@
 | 5.5 墓碑 | neglect / natural_aging | `tombstone.ts` + 纪念 `world/memorial` |
 | 5.6 串门 | 云端状态机 | `visit.ts` `socialRoutes.ts` |
 | 5.6.2 串门门牌 NFC | send/accept/return | `nfcVisit.ts` `POST /visit/nfc` |
-| 5.11.3 分餐 | 餐次/拒喂 | `mealPlan.ts` · feed API `409` |
+| 5.11.3 分餐 | 餐次/拒喂 | `mealPlan.ts` · `meal_status` · `feed_feedback` |
+| 5.9 陌生外声 | 狗吠/猫静默 | `externalSound.ts` · 心跳 `sound_event` |
+| 常串境邻 | 默认 host | `visitPrefs.ts` · `/world/visit-default` |
+| 用户文案 | FEEDBACK_COPY | `userCopy.ts` + 小程序 `utils/userCopy.js` |
 | A-08 境邻赠宠 | transfer_count、cooldown | `transfer.ts` `gift-transfer` API |
 | A-20 境邻赠礼 | send/accept/decline/cancel、限额、24h | `giftRoutes.ts` `neighborGift.ts`、商城/境邻 UI |
 | 5.19 S0 | 架认领 | `shelter.ts` `shelterRoutes.ts` |

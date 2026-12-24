@@ -13,6 +13,13 @@ async function pullDesired() {
   const url = `${API}/api/v1/device/desired?device_id=${encodeURIComponent(deviceId)}`;
   const res = await fetch(url);
   const data = await res.json();
+  if (data.feed_feedback) {
+    console.log(
+      "feed_feedback ->",
+      data.feed_feedback.animation,
+      data.feed_feedback.message_zh,
+    );
+  }
   console.log("desired ->", JSON.stringify(data, null, 2));
 }
 
@@ -31,6 +38,12 @@ async function heartbeat() {
     }),
   });
   const data = await res.json();
+  if (data.feed_feedback) {
+    console.log("heartbeat feed_feedback ->", data.feed_feedback.message_zh);
+  }
+  if (data.sound_response?.vocal) {
+    console.log("sound_response ->", data.sound_response);
+  }
   console.log(
     "heartbeat ->",
     data.pet?.hunger,

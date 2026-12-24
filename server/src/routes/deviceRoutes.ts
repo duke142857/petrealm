@@ -3,9 +3,12 @@ import {
   computeRhythm,
   detectCelebration,
   mergePetState,
+  readFeedFeedback,
   readMotionAccum,
+  resolveExternalSoundVocal,
   SCHEMA_VERSION,
   writeMotionAccum,
+  type ExternalSoundEvent,
   type MotionSample,
 } from "@petrealm/shared";
 import type { FastifyInstance } from "fastify";
@@ -20,6 +23,7 @@ export function registerDeviceRoutes(app: FastifyInstance, ctx: AppContext) {
       device_token?: string;
       pet: Partial<Pet>;
       motion?: MotionSample;
+      sound_event?: ExternalSoundEvent;
     };
   }>("/api/v1/device/heartbeat", async (req, reply) => {
     const device_id = req.body?.device_id?.trim();
@@ -78,6 +82,15 @@ export function registerDeviceRoutes(app: FastifyInstance, ctx: AppContext) {
       merged.birthday_mmdd,
       liveWorld.host_mode === "bare_host",
     );
+    const nowHb = new Date();
+    const feed_feedback = readFeedFeedback(liveWorld.ambient_config, nowHb);
+    let sound_response = null;
+    if (req.body.sound_event && merged.status !== "dead") {
+      sound_response = resolveExternalSoundVocal(
+        merged.species,
+        req.body.sound_event,
+      );
+    }
     ctx.persist();
     return {
       world: liveWorld,
@@ -86,6 +99,8 @@ export function registerDeviceRoutes(app: FastifyInstance, ctx: AppContext) {
       rhythm,
       celebration,
       motion: liveWorld.device_motion,
+      feed_feedback,
+      sound_response,
       schema_version: SCHEMA_VERSION,
     };
   });
@@ -114,6 +129,8 @@ export function registerDeviceRoutes(app: FastifyInstance, ctx: AppContext) {
         pet?.birthday_mmdd ?? null,
         world.host_mode === "bare_host",
       );
+      const nowDesired = new Date();
+      const feed_feedback = readFeedFeedback(world.ambient_config, nowDesired);
       return {
         host_mode: world.host_mode,
         display_mode: world.display_mode,
@@ -123,6 +140,7 @@ export function registerDeviceRoutes(app: FastifyInstance, ctx: AppContext) {
         rhythm,
         celebration,
         motion: world.device_motion,
+        feed_feedback,
         schema_version: SCHEMA_VERSION,
       };
     },

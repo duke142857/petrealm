@@ -17,6 +17,10 @@
   <view class="card pet" wx:else>
     <text class="title">{{pet.name}}</text>
     <text class="sub">住在这一方小世界里 · {{pet.species}} {{pet.breed}}</text>
+    <view class="meal-card" wx:if="{{mealSummary}}">
+      <text class="meal-title">今日餐次</text>
+      <text class="meal-line">{{mealSummary}}</text>
+    </view>
     <text class="line">饥饿 {{pet.hunger}}</text>
     <text class="line">心情 {{pet.mood}} · 清洁 {{pet.hygiene}} · {{pet.status}}</text>
     <text class="line dizzy" wx:if="{{dizzyLabel}}">{{dizzyLabel}}</text>

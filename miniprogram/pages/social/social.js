@@ -1,5 +1,6 @@
 const api = require("../../services/api");
 const { newEventId } = require("../../utils/id");
+const { messageForError } = require("../../utils/userCopy");
 
 Page({
   data: {
@@ -10,6 +11,7 @@ Page({
     friends: [],
     visits: [],
     inbox: [],
+    defaultHostRealmId: "",
   },
 
   onShow() {
@@ -21,12 +23,22 @@ Page({
     ])
       .then(([worldRes, friendRes, visitRes, giftRes]) => {
         const world = worldRes.world;
+        const defaultHost =
+          worldRes.default_visit_host_realm_id ||
+          (world.ambient_config &&
+            world.ambient_config.default_visit_host_realm_id) ||
+          "";
         const friends = (friendRes.friendships || []).map((f) => {
           const other = f.other_realm_id || f.other_world_id?.slice(-6) || "?";
           return {
             friendship_id: f.friendship_id,
+            realm_id: f.other_realm_id,
             label: other,
             status: f.relation_status,
+            isDefault:
+              f.other_realm_id && f.other_realm_id === defaultHost,
+            canPin:
+              f.relation_status === "active" && !!f.other_realm_id,
             canAccept:
               f.relation_status === "pending" && f.world_id_b === world.world_id,
           };
@@ -55,6 +67,8 @@ Page({
           friends,
           visits,
           inbox,
+          defaultHostRealmId: defaultHost || "",
+          hostId: this.data.hostId || defaultHost || "",
         });
       })
       .catch(() => wx.showToast({ title: "加载失败", icon: "none" }));
@@ -82,26 +96,43 @@ Page({
     api.friendAccept(id).then(() => this.onShow());
   },
 
+  onPinHost(e) {
+    const realmId = e.currentTarget.dataset.realm;
+    if (!realmId) {
+      return;
+    }
+    api
+      .setVisitDefault(realmId)
+      .then(() => {
+        wx.showToast({ title: "已设为常串", icon: "success" });
+        this.setData({ hostId: realmId, defaultHostRealmId: realmId });
+        this.onShow();
+      })
+      .catch((err) => {
+        wx.showToast({
+          title: messageForError(err && err.error),
+          icon: "none",
+        });
+      });
+  },
+
   onStartVisit() {
     const pet = this.data.pet;
     if (!pet) {
       return;
     }
+    const host = (this.data.hostId || this.data.defaultHostRealmId || "").trim();
     const key = newEventId("visit");
     api
-      .visitStart(this.data.hostId.trim(), pet.pet_id, key)
+      .visitStart(host, pet.pet_id, key)
       .then(() => {
         wx.showToast({ title: "已邀请", icon: "success" });
         this.onShow();
       })
       .catch((err) => {
-        const code = err && err.error;
         const msg =
-          code === "device_offline"
-            ? "双方设备需在线"
-            : code === "friendship_required"
-              ? "需先加好友"
-              : "无法串门";
+          (err && err.message_zh) ||
+          messageForError(err && err.error);
         wx.showToast({ title: msg, icon: "none" });
       });
   },

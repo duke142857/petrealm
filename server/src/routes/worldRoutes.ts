@@ -1,8 +1,13 @@
 import {
   NFC_BLOCKS,
   SCHEMA_VERSION,
+  buildMealStatusCard,
+  canVisit,
+  friendshipPairKey,
+  getDefaultVisitHostRealmId,
   mockWeatherForCity,
   patchPetLegacy,
+  setDefaultVisitHostRealmId,
 } from "@petrealm/shared";
 import type { FastifyInstance } from "fastify";
 import { requireAccount } from "../authMiddleware";
@@ -32,15 +37,82 @@ export function registerWorldRoutes(app: FastifyInstance, ctx: AppContext) {
     const tombstones = [...ctx.store.tombstones.values()].filter(
       (t) => t.owner_id === account_id,
     );
+    const meal_status = pet
+      ? buildMealStatusCard(
+          pet,
+          new Date(),
+          pack.world.timezone_offset_min,
+        )
+      : null;
+  const default_visit_host_realm_id = getDefaultVisitHostRealmId(pack.world);
     return {
       world: pack.world,
       pet,
       family_pets: family,
       inventory: listInventory(ctx.store, account_id),
       tombstones,
+      meal_status,
+      default_visit_host_realm_id,
       schema_version: SCHEMA_VERSION,
     };
   });
+
+  app.post<{ Body: { realm_id?: string | null } }>(
+    "/api/v1/world/visit-default",
+    async (req, reply) => {
+      const account_id = requireAccount(ctx, req, reply);
+      if (!account_id) {
+        return;
+      }
+      const pack = getWorldForOwner(ctx.store, account_id)!;
+      const realm_id = req.body?.realm_id?.trim() || null;
+      if (!realm_id) {
+        const next = {
+          ...pack.world,
+          ambient_config: setDefaultVisitHostRealmId(
+            pack.world.ambient_config,
+            null,
+          ),
+          sync_version: pack.world.sync_version + 1,
+          updated_at: new Date().toISOString(),
+        };
+        ctx.store.worlds.set(pack.world_id, next);
+        ctx.persist();
+        return {
+          default_visit_host_realm_id: null,
+          schema_version: SCHEMA_VERSION,
+        };
+      }
+      const host_world_id = ctx.store.realmIdToWorldId.get(realm_id);
+      if (!host_world_id) {
+        return reply.code(404).send({ error: "host_not_found" });
+      }
+      const frId = ctx.store.friendshipPairIndex.get(
+        friendshipPairKey(host_world_id, pack.world_id),
+      );
+      const friendship = frId
+        ? ctx.store.friendships.get(frId)
+        : undefined;
+      if (!canVisit(friendship, host_world_id, pack.world_id)) {
+        return reply.code(403).send({ error: "friendship_required" });
+      }
+      const next = {
+        ...pack.world,
+        ambient_config: setDefaultVisitHostRealmId(
+          pack.world.ambient_config,
+          realm_id,
+        ),
+        sync_version: pack.world.sync_version + 1,
+        updated_at: new Date().toISOString(),
+      };
+      ctx.store.worlds.set(pack.world_id, next);
+      ctx.persist();
+      return {
+        default_visit_host_realm_id: realm_id,
+        schema_version: SCHEMA_VERSION,
+      };
+    },
+  );
 
   app.get("/api/v1/world/nfc-blocks", async (req, reply) => {
     const account_id = requireAccount(ctx, req, reply);
