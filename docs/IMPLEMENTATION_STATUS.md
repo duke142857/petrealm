@@ -1,6 +1,6 @@
-# PRD 代码实现对照 (微宠 V3.3.8)
+# PRD 代码实现对照 (微宠 V3.4.0)
 
-真源: [PRD.md](./PRD.md) **V3.3.8**（含 **5.30** 摇晃晕厥、**6.2.3** IMU）
+真源: [PRD.md](./PRD.md) **V3.4.0**（全量交付规格；**12.1** 实现波次 1–3，无 Cut）
 
 ## 已在仓库实现的代码面
 
@@ -24,18 +24,20 @@
 | **5.30** 摇晃晕厥 | PRD 四档 + 6.2.3 IMU | `motion.ts`；固件 P1；模拟器 `--shake=` |
 | 持久化 | **仅 Postgres**（分表 `kv_json` 等）；进程内 Map 为工作集 | `server/src/db/*` `persistPg.ts` `docker-compose.yml` |
 
-## 故意保留为非代码或 P3（需硬件/外部账号/立项）
+## 待实现（按 PRD 12.1 波次，非砍 scope）
 
-| 项 | 说明 |
-|----|------|
-| 5.17 合育全规则 | `BREEDING_ENABLED=false`，API 返回阶段说明 |
-| 5.22 水族 | 无子 PRD 实现 |
-| ESP32 量产固件 | 仅 `firmware/device-simulator` |
-| 微信商户真实扣款 | `wechatPrepayStub` + `orders/confirm` 桩 |
-| 订阅消息推送 | 站内 `notify` 队列，非微信模板消息 |
-| 真 Canvas 海报 | 小程序复制文案，未画 Canvas |
-| 附录 B 全用例自动化 | 仅 `feed.test.js`，未建 E2E 套件 |
-| 公开买卖 P3 | 无 marketplace 路由 |
+| 项 | 波次 | 说明 |
+|----|------|------|
+| 5.17 合育全规则 | 3 | 当前 `BREEDING_ENABLED=false` 为临时开关，须实现完整状态机 |
+| 5.22 水族 | 3 | 规格见 PRD 5.22 |
+| 5.31 墙面投影 | 2 | 小程序投屏 + P-Project 契约 |
+| 10.6 活动/聚会模式 | 2–3 | 活动页、mDNS 发现 |
+| F-10 公开买卖 | 3 | marketplace 路由 + 9.3 风控 |
+| ESP32 量产固件 | 1–2 | 当前仅 `firmware/device-simulator` |
+| 微信商户真实扣款 | 1 | 替换 `wechatPrepayStub` |
+| 订阅消息推送 | 2 | 接微信模板消息 |
+| 真 Canvas 海报 | 2 | 5.24 |
+| 附录 B E2E | 1+ | 逐波次补自动化 |
 
 ## 本地命令
 
