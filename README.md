@@ -8,6 +8,9 @@
 
 **版权：** 广州盛益昌科技有限公司，专有软件。详见 [LICENSE](./LICENSE)。
 
+**Git：** 仓库目标名 **`petrealm`**（[GitHub 将 `micropet` 改名为 `petrealm`](https://github.com/duke142857/micropet/settings) 后执行  
+`git remote set-url origin https://github.com/duke142857/petrealm.git`）。
+
 产品真源 [docs/PRD.md](./docs/PRD.md)（**V3.6.1**）· 对外文案 [docs/BRAND_COPY.md](./docs/BRAND_COPY.md)· 实现对照 [docs/IMPLEMENTATION_STATUS.md](./docs/IMPLEMENTATION_STATUS.md) · 上架价格 [docs/PRICE_LIST.md](./docs/PRICE_LIST.md) · 硬件采购 [docs/HARDWARE_BOM_DEV.md](./docs/HARDWARE_BOM_DEV.md)
 
 ## 目录

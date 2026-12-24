@@ -1,6 +1,10 @@
 {
   "name": "petrealm",
   "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/duke142857/petrealm.git"
+  },
   "workspaces": [
     "packages/*",
     "server"
