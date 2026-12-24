@@ -1,19 +1,19 @@
-# 微宠 · 小宠界 (MicroPet)
+# 方宠 · 小宠界 (MicroPet)
 
-微宠全栈工程：微信小程序 + HTTP API + 共享领域层 + 设备模拟器
+方宠全栈工程：微信小程序 + HTTP API + 共享领域层 + 设备模拟器
+
+**主张：** 方寸之间，各有一界 · **Slogan：** 一宠一界
 
 **版权：** 广州盛益昌科技有限公司，专有软件。详见 [LICENSE](./LICENSE)。
 
-产品真源 [docs/PRD.md](./docs/PRD.md)（当前 **V3.3.8**）· 实现对照 [docs/IMPLEMENTATION_STATUS.md](./docs/IMPLEMENTATION_STATUS.md) · 初版硬件采购 [docs/HARDWARE_BOM_DEV.md](./docs/HARDWARE_BOM_DEV.md)
-
-PRD 中 P3/Cut 项(合育、真微信支付、ESP32 量产固件等)仍以文档为准分批落地
+产品真源 [docs/PRD.md](./docs/PRD.md)（**V3.4.2**）· 实现对照 [docs/IMPLEMENTATION_STATUS.md](./docs/IMPLEMENTATION_STATUS.md) · 上架价格 [docs/PRICE_LIST.md](./docs/PRICE_LIST.md) · 硬件采购 [docs/HARDWARE_BOM_DEV.md](./docs/HARDWARE_BOM_DEV.md)
 
 ## 目录
 
 | 路径 | 说明 |
 |------|------|
 | `packages/shared` | PRD 第 4–5 章领域类型与喂食/清洁/仿真 tick |
-| `server` | HTTP API，JSON 持久化 |
+| `server` | HTTP API，Postgres 持久化 |
 | `miniprogram` | 微信开发者工具导入 `project.config.json` |
 | `firmware/device-simulator` | 无硬件时心跳模拟 |
 
