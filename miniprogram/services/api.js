@@ -225,6 +225,43 @@ function fetchInventory() {
   return request("/api/v1/shop/inventory");
 }
 
+function neighborGiftsList() {
+  return request("/api/v1/neighbor-gifts");
+}
+
+function neighborGiftSend(inventoryId, quantity, toOwnerId, idempotencyKey) {
+  return request("/api/v1/neighbor-gifts/send", {
+    method: "POST",
+    data: {
+      inventory_id: inventoryId,
+      quantity,
+      to_owner_id: toOwnerId,
+      idempotency_key: idempotencyKey,
+    },
+  });
+}
+
+function neighborGiftAccept(giftId) {
+  return request("/api/v1/neighbor-gifts/accept", {
+    method: "POST",
+    data: { gift_id: giftId },
+  });
+}
+
+function neighborGiftDecline(giftId) {
+  return request("/api/v1/neighbor-gifts/decline", {
+    method: "POST",
+    data: { gift_id: giftId },
+  });
+}
+
+function neighborGiftCancel(giftId) {
+  return request("/api/v1/neighbor-gifts/cancel", {
+    method: "POST",
+    data: { gift_id: giftId },
+  });
+}
+
 function renamePet(petId, name) {
   return request("/api/v1/pet/rename", {
     method: "POST",
@@ -264,6 +301,11 @@ module.exports = {
   deviceUnbind,
   createOrder,
   fetchInventory,
+  neighborGiftsList,
+  neighborGiftSend,
+  neighborGiftAccept,
+  neighborGiftDecline,
+  neighborGiftCancel,
   renamePet,
   request,
 };

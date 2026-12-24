@@ -32,6 +32,7 @@ export function createFriendRequest(
     relation_status: "pending",
     permission: "visit_only",
     created_at: new Date().toISOString(),
+    activated_at: null,
     revoked_at: null,
   };
 }
@@ -43,7 +44,24 @@ export function acceptFriendship(friendship: Friendship): Friendship {
   return {
     ...friendship,
     relation_status: "active",
+    activated_at: new Date().toISOString(),
   };
+}
+
+export function friendshipActiveSince(friendship: Friendship): string {
+  if (friendship.relation_status === "active") {
+    return friendship.activated_at ?? friendship.created_at;
+  }
+  return friendship.created_at;
+}
+
+export function patchFriendshipLegacy(friendship: Friendship): Friendship {
+  const base = { ...friendship };
+  if (base.activated_at === undefined) {
+    base.activated_at =
+      base.relation_status === "active" ? base.created_at : null;
+  }
+  return base;
 }
 
 export function revokeFriendship(friendship: Friendship): Friendship {

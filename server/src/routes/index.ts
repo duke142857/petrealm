@@ -7,6 +7,7 @@ import { registerWorldRoutes } from "./worldRoutes";
 import { registerDeviceRoutes } from "./deviceRoutes";
 import { registerShopRoutes } from "./shopRoutes";
 import { registerSocialRoutes } from "./socialRoutes";
+import { registerGiftRoutes } from "./giftRoutes";
 import { registerEngagementRoutes } from "./engagementRoutes";
 import { registerScheduleRoutes } from "./scheduleRoutes";
 import { registerAccountRoutes } from "./accountRoutes";
@@ -56,6 +57,7 @@ export function registerRoutes(app: FastifyInstance, ctx: AppContext) {
   registerDeviceRoutes(app, ctx);
   registerShopRoutes(app, ctx);
   registerSocialRoutes(app, ctx);
+  registerGiftRoutes(app, ctx);
   registerEngagementRoutes(app, ctx);
   registerScheduleRoutes(app, ctx);
   registerAccountRoutes(app, ctx);

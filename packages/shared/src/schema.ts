@@ -201,6 +201,8 @@ export interface Friendship {
   relation_status: FriendshipStatus;
   permission: "visit_only" | "visit_and_foster";
   created_at: string;
+  /** 境邻关系生效（同意）时间；赠礼冷却用 */
+  activated_at: string | null;
   revoked_at: string | null;
 }
 
@@ -320,13 +322,38 @@ export interface ShopOrder {
   paid_at: string | null;
 }
 
+export type NeighborGiftStatus =
+  | "pending"
+  | "accepted"
+  | "declined"
+  | "cancelled"
+  | "expired";
+
+/** 境邻赠礼 5.32.2 */
+export interface NeighborGift {
+  gift_id: string;
+  friendship_id: string;
+  from_owner_id: string;
+  to_owner_id: string;
+  from_world_id: string;
+  to_world_id: string;
+  item_sku: string;
+  item_type: InventoryItemType;
+  quantity: number;
+  status: NeighborGiftStatus;
+  created_at: string;
+  expires_at: string;
+  resolved_at: string | null;
+  idempotency_key: string;
+}
+
 export interface ConsumeLog {
   log_id: string;
   pet_id: string;
-  action: "feed" | "medicine" | "train";
+  action: "feed" | "medicine" | "train" | "gift_send" | "gift_recv";
   item_sku: string;
   qty: number;
-  source: "block" | "app" | "schedule";
+  source: "block" | "app" | "schedule" | "neighbor_gift";
   ts: string;
 }
 

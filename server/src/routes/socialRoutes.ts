@@ -5,8 +5,10 @@ import {
   applyVisitToWorlds,
   beginReturn,
   canVisit,
+  canNeighborGiftNow,
   completeVisit,
   createFriendRequest,
+  patchFriendshipLegacy,
   createVisitInvite,
   failVisit,
   friendshipPairKey,
@@ -36,11 +38,26 @@ export function registerSocialRoutes(app: FastifyInstance, ctx: AppContext) {
     if (!pack) {
       return reply.code(404).send({ error: "world_not_found" });
     }
-    const list = [...ctx.store.friendships.values()].filter(
-      (f) =>
-        (f.world_id_a === pack.world_id || f.world_id_b === pack.world_id) &&
-        f.relation_status !== "revoked",
-    );
+    const list = [...ctx.store.friendships.values()]
+      .filter(
+        (f) =>
+          (f.world_id_a === pack.world_id || f.world_id_b === pack.world_id) &&
+          f.relation_status !== "revoked",
+      )
+      .map((raw) => {
+        const f = patchFriendshipLegacy(raw);
+        const other_world_id =
+          f.world_id_a === pack.world_id ? f.world_id_b : f.world_id_a;
+        const other = ctx.store.worlds.get(other_world_id);
+        return {
+          ...f,
+          other_world_id,
+          other_owner_id: other?.owner_id ?? null,
+          other_realm_id: other?.realm_id ?? null,
+          can_neighbor_gift:
+            f.relation_status === "active" && canNeighborGiftNow(f),
+        };
+      });
     return { friendships: list, schema_version: SCHEMA_VERSION };
   });
 

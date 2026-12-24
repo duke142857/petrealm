@@ -59,3 +59,26 @@ export function consumeInventory(
     ok: true,
   };
 }
+
+export function consumeInventoryById(
+  items: InventoryItem[],
+  owner_id: string,
+  inventory_id: string,
+  qty: number,
+): { items: InventoryItem[]; ok: boolean; row?: InventoryItem } {
+  const row = items.find(
+    (i) => i.inventory_id === inventory_id && i.owner_id === owner_id,
+  );
+  if (!row || row.quantity < qty) {
+    return { items, ok: false };
+  }
+  const snapshot: InventoryItem = { ...row, quantity: qty };
+  const nextQty = row.quantity - qty;
+  const itemsNext =
+    nextQty === 0
+      ? items.filter((i) => i.inventory_id !== inventory_id)
+      : items.map((i) =>
+          i.inventory_id === inventory_id ? { ...i, quantity: nextQty } : i,
+        );
+  return { items: itemsNext, ok: true, row: snapshot };
+}

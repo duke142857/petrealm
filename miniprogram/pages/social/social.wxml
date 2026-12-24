@@ -1,4 +1,15 @@
 <view class="wrap">
+  <view class="section-title" wx:if="{{inbox.length}}">待收赠礼</view>
+  <block wx:for="{{inbox}}" wx:key="gift_id">
+    <view class="card gift">
+      <text>{{item.from_label}} 送来 {{item.item_sku}} ×{{item.quantity}}</text>
+      <view class="gift-actions">
+        <button size="mini" bindtap="onGiftAccept" data-id="{{item.gift_id}}">收下</button>
+        <button size="mini" bindtap="onGiftDecline" data-id="{{item.gift_id}}">婉拒</button>
+      </view>
+    </view>
+  </block>
+
   <view class="card">
     <text class="label">我的宠·境 ID</text>
     <text class="id">{{realmId}}</text>

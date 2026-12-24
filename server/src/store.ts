@@ -14,6 +14,7 @@ import type {
   Tombstone,
   Transaction,
   NfcBlockBinding,
+  NeighborGift,
   Visit,
   World,
 } from "@petrealm/shared";
@@ -78,4 +79,8 @@ export class MemoryStore {
 
   /** key = block_uid */
   nfcBlockBindings = new Map<string, NfcBlockBinding>();
+
+  neighborGifts = new Map<string, NeighborGift>();
+
+  neighborGiftKeys = new Set<string>();
 }

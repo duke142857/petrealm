@@ -9,23 +9,37 @@ Page({
     hostId: "",
     friends: [],
     visits: [],
+    inbox: [],
   },
 
   onShow() {
-    Promise.all([api.fetchWorld(), api.fetchFriends(), api.fetchActiveVisits()])
-      .then(([worldRes, friendRes, visitRes]) => {
+    Promise.all([
+      api.fetchWorld(),
+      api.fetchFriends(),
+      api.fetchActiveVisits(),
+      api.neighborGiftsList(),
+    ])
+      .then(([worldRes, friendRes, visitRes, giftRes]) => {
         const world = worldRes.world;
         const friends = (friendRes.friendships || []).map((f) => {
-          const other =
-            f.world_id_a === world.world_id ? f.world_id_b : f.world_id_a;
+          const other = f.other_realm_id || f.other_world_id?.slice(-6) || "?";
           return {
             friendship_id: f.friendship_id,
-            label: other.slice(-6),
+            label: other,
             status: f.relation_status,
             canAccept:
               f.relation_status === "pending" && f.world_id_b === world.world_id,
           };
         });
+        const accountId = world.owner_id;
+        const inbox = (giftRes.gifts || [])
+          .filter(
+            (g) => g.status === "pending" && g.to_owner_id === accountId,
+          )
+          .map((g) => ({
+            ...g,
+            from_label: g.from_world_id.slice(-6),
+          }));
         const visits = (visitRes.visits || []).map((v) => ({
           visit_id: v.visit_id,
           summary: `${v.status} · ${v.guest_pet_id.slice(-6)}`,
@@ -40,6 +54,7 @@ Page({
           pet: worldRes.pet,
           friends,
           visits,
+          inbox,
         });
       })
       .catch(() => wx.showToast({ title: "加载失败", icon: "none" }));
@@ -97,5 +112,25 @@ Page({
 
   onReturnVisit(e) {
     api.visitReturn(e.currentTarget.dataset.id).then(() => this.onShow());
+  },
+
+  onGiftAccept(e) {
+    api
+      .neighborGiftAccept(e.currentTarget.dataset.id)
+      .then(() => {
+        wx.showToast({ title: "已入库", icon: "success" });
+        this.onShow();
+      })
+      .catch(() => wx.showToast({ title: "失败", icon: "none" }));
+  },
+
+  onGiftDecline(e) {
+    api
+      .neighborGiftDecline(e.currentTarget.dataset.id)
+      .then(() => {
+        wx.showToast({ title: "已婉拒", icon: "none" });
+        this.onShow();
+      })
+      .catch(() => wx.showToast({ title: "失败", icon: "none" }));
   },
 });

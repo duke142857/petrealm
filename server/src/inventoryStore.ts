@@ -1,4 +1,8 @@
-import { addInventory, consumeInventory } from "@petrealm/shared";
+import {
+  addInventory,
+  consumeInventory,
+  consumeInventoryById,
+} from "@petrealm/shared";
 import type { InventoryItemType } from "@petrealm/shared";
 import type { MemoryStore } from "./store";
 
@@ -54,4 +58,33 @@ export function tryConsumeSku(
   }
   replaceOwnerRows(store, owner_id, items);
   return true;
+}
+
+export function tryConsumeInventoryId(
+  store: MemoryStore,
+  owner_id: string,
+  inventory_id: string,
+  qty: number,
+) {
+  const { items, ok, row } = consumeInventoryById(
+    listInventory(store, owner_id),
+    owner_id,
+    inventory_id,
+    qty,
+  );
+  if (!ok || !row) {
+    return null;
+  }
+  replaceOwnerRows(store, owner_id, items);
+  return row;
+}
+
+export function grantInventoryItem(
+  store: MemoryStore,
+  owner_id: string,
+  item_type: InventoryItemType,
+  item_sku: string,
+  quantity: number,
+): void {
+  grantSku(store, owner_id, item_sku, item_type, quantity);
 }

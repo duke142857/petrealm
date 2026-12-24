@@ -1,9 +1,26 @@
 <view class="page">
+  <view class="section-title">商城</view>
   <block wx:for="{{skus}}" wx:key="sku">
     <view class="card">
       <text class="title">{{item.name}}</text>
       <text class="sub">{{item.sku}} · ¥{{item.price_yuan}}</text>
       <button class="btn primary" data-sku="{{item.sku}}" bindtap="onBuy">模拟购买</button>
+    </view>
+  </block>
+
+  <view class="section-title">我的库存 · 境邻赠礼</view>
+  <text class="hint" wx:if="{{!inventory.length}}">购买虚拟粮、猫砂、药品等后可转送境邻</text>
+  <block wx:for="{{inventory}}" wx:key="inventory_id">
+    <view class="card">
+      <text class="title">{{item.item_sku}}</text>
+      <text class="sub">{{item.item_type}} · 数量 {{item.quantity}}</text>
+      <button
+        class="btn"
+        data-id="{{item.inventory_id}}"
+        data-sku="{{item.item_sku}}"
+        data-qty="{{item.quantity}}"
+        bindtap="onGift"
+      >送给境邻</button>
     </view>
   </block>
 </view>

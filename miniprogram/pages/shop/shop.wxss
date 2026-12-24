@@ -1,1 +1,14 @@
 @import "../home/home.wxss";
+
+.section-title {
+  margin: 32rpx 0 16rpx;
+  font-size: 28rpx;
+  color: #8a9aab;
+}
+
+.hint {
+  display: block;
+  color: #6d7d8f;
+  font-size: 24rpx;
+  margin-bottom: 16rpx;
+}

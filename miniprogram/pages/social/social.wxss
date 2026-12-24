@@ -25,6 +25,12 @@
   font-size: 22rpx;
   color: #6d7d8f;
 }
+
+.gift-actions {
+  margin-top: 16rpx;
+  display: flex;
+  gap: 16rpx;
+}
 .input {
   background: #0f1419;
   padding: 16rpx;

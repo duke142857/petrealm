@@ -12,7 +12,7 @@
 | 5.5 墓碑 | neglect / natural_aging | `tombstone.ts` + 纪念 `world/memorial` |
 | 5.6 串门 | 云端状态机 | `visit.ts` `socialRoutes.ts` |
 | A-08 境邻赠宠 | transfer_count、cooldown | `transfer.ts` `gift-transfer` API |
-| A-20 境邻赠礼 | 消耗品转送 | **待实现**（PRD **5.32.2**） |
+| A-20 境邻赠礼 | send/accept/decline/cancel、限额、24h | `giftRoutes.ts` `neighborGift.ts`、商城/境邻 UI |
 | 5.19 S0 | 架认领 | `shelter.ts` `shelterRoutes.ts` |
 | 5.12 NFC | block_uid 表 + 喂粮 | `nfc.ts` `pet/nfc-feed` |
 | 5.12.4 一方一块 | `NfcBlockBinding` | `nfcBind.ts` + `nfc_block_bindings` 持久化 |
