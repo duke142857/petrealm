@@ -4,7 +4,9 @@
     "pages/play/play",
     "pages/shop/shop",
     "pages/bind/bind",
-    "pages/adopt/adopt"
+    "pages/adopt/adopt",
+    "pages/social/social",
+    "pages/growth/growth"
   ],
   "window": {
     "navigationBarTitleText": "微宠",

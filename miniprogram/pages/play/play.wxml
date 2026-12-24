@@ -1,6 +1,7 @@
 <view class="page" wx:if="{{pet}}">
   <text class="line">状态 {{pet.status}} · 认知 {{pet.name_cognition}}</text>
   <view class="actions">
+    <button class="btn primary" bindtap="onStroke">撸一下</button>
     <button class="btn" bindtap="onCome">过来</button>
     <button class="btn" bindtap="onSit">坐下</button>
     <button class="btn" bindtap="onMed">用药</button>

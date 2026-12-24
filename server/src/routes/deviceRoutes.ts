@@ -1,7 +1,13 @@
-import { mergePetState, SCHEMA_VERSION } from "@micropet/shared";
+import {
+  computeRhythm,
+  detectCelebration,
+  mergePetState,
+  SCHEMA_VERSION,
+} from "@micropet/shared";
 import type { FastifyInstance } from "fastify";
 import type { AppContext } from "../context";
 import type { Pet } from "@micropet/shared";
+import { markDeviceOnline } from "../worldHelpers";
 
 export function registerDeviceRoutes(app: FastifyInstance, ctx: AppContext) {
   app.post<{
@@ -35,11 +41,26 @@ export function registerDeviceRoutes(app: FastifyInstance, ctx: AppContext) {
     const devicePet = { ...cloudPet, ...req.body.pet } as Pet;
     const merged = mergePetState(devicePet, cloudPet);
     ctx.store.pets.set(merged.pet_id, merged);
+    markDeviceOnline(ctx.store, device_id, true);
+    const liveWorld = ctx.store.worlds.get(world_id)!;
+    const now = new Date();
+    const rhythm = computeRhythm(
+      now,
+      liveWorld.timezone_offset_min,
+      merged,
+    );
+    const celebration = detectCelebration(
+      now,
+      merged.birthday_mmdd,
+      liveWorld.host_mode === "bare_host",
+    );
     ctx.persist();
     return {
-      world,
+      world: liveWorld,
       pet: merged,
       target_state: merged.status,
+      rhythm,
+      celebration,
       schema_version: SCHEMA_VERSION,
     };
   });
@@ -57,11 +78,25 @@ export function registerDeviceRoutes(app: FastifyInstance, ctx: AppContext) {
       const pet = world.active_pet_id
         ? ctx.store.pets.get(world.active_pet_id)
         : null;
+      const now = new Date();
+      const rhythm = computeRhythm(
+        now,
+        world.timezone_offset_min,
+        pet ?? null,
+      );
+      const celebration = detectCelebration(
+        now,
+        pet?.birthday_mmdd ?? null,
+        world.host_mode === "bare_host",
+      );
       return {
         host_mode: world.host_mode,
         display_mode: world.display_mode,
         weather: world.weather_cache,
+        visiting_pet_ids: world.visiting_pet_ids,
         pet,
+        rhythm,
+        celebration,
         schema_version: SCHEMA_VERSION,
       };
     },

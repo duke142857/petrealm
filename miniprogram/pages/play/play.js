@@ -34,4 +34,18 @@ Page({
   onWalk() {
     this.run((id) => api.walkPet(id, 10));
   },
+
+  onStroke() {
+    const pet = this.data.pet;
+    if (!pet) {
+      return;
+    }
+    api
+      .strokePet(pet.pet_id)
+      .then((res) => {
+        this.setData({ pet: res.pet });
+        wx.showToast({ title: "呼噜～", icon: "success" });
+      })
+      .catch(() => wx.showToast({ title: "失败", icon: "none" }));
+  },
 });

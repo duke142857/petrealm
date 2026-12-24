@@ -1,0 +1,47 @@
+.wrap {
+  padding: 24rpx;
+  color: #e8eef5;
+}
+.card {
+  background: #1a2332;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}
+.section-title {
+  margin: 24rpx 0 12rpx;
+  color: #8a9aab;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1px solid #2a3544;
+}
+.task-title {
+  display: block;
+}
+.reward {
+  font-size: 24rpx;
+  color: #8a9aab;
+}
+.done {
+  color: #3d8bfd;
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+.badge {
+  background: #243044;
+  padding: 8rpx 16rpx;
+  border-radius: 8rpx;
+  font-size: 24rpx;
+}
+.btn {
+  margin-top: 32rpx;
+  background: #3d8bfd;
+  color: #fff;
+}

@@ -1,0 +1,347 @@
+import {
+  SCHEMA_VERSION,
+  acceptFriendship,
+  acceptVisit,
+  applyVisitToWorlds,
+  beginReturn,
+  canVisit,
+  completeVisit,
+  createFriendRequest,
+  createVisitInvite,
+  failVisit,
+  friendshipPairKey,
+  revokeFriendship,
+  visitShouldAutoReturn,
+  VisitError,
+  FriendshipError,
+} from "@micropet/shared";
+import type { FastifyInstance } from "fastify";
+import { requireAccount } from "../authMiddleware";
+import type { AppContext } from "../context";
+import { enqueueNotify } from "../notify";
+import { getWorldForOwner } from "../worldHelpers";
+
+export function registerSocialRoutes(app: FastifyInstance, ctx: AppContext) {
+  app.get("/api/v1/friends", async (req, reply) => {
+    const account_id = requireAccount(ctx, req, reply);
+    if (!account_id) {
+      return;
+    }
+    const pack = getWorldForOwner(ctx.store, account_id);
+    if (!pack) {
+      return reply.code(404).send({ error: "world_not_found" });
+    }
+    const list = [...ctx.store.friendships.values()].filter(
+      (f) =>
+        (f.world_id_a === pack.world_id || f.world_id_b === pack.world_id) &&
+        f.relation_status !== "revoked",
+    );
+    return { friendships: list, schema_version: SCHEMA_VERSION };
+  });
+
+  app.post<{ Body: { micropet_id: string } }>(
+    "/api/v1/friends/request",
+    async (req, reply) => {
+      const account_id = requireAccount(ctx, req, reply);
+      if (!account_id) {
+        return;
+      }
+      const micropet_id = req.body?.micropet_id?.trim().toUpperCase();
+      if (!micropet_id) {
+        return reply.code(400).send({ error: "micropet_id_required" });
+      }
+      const pack = getWorldForOwner(ctx.store, account_id)!;
+      const target_world_id = ctx.store.micropetIdToWorldId.get(micropet_id);
+      if (!target_world_id) {
+        return reply.code(404).send({ error: "micropet_not_found" });
+      }
+      const target = ctx.store.worlds.get(target_world_id)!;
+      const key = friendshipPairKey(pack.world_id, target_world_id);
+      const existingId = ctx.store.friendshipPairIndex.get(key);
+      if (existingId) {
+        return {
+          friendship: ctx.store.friendships.get(existingId),
+          schema_version: SCHEMA_VERSION,
+        };
+      }
+      try {
+        const friendship = createFriendRequest(pack.world, target);
+        ctx.store.friendships.set(friendship.friendship_id, friendship);
+        ctx.store.friendshipPairIndex.set(key, friendship.friendship_id);
+        enqueueNotify(
+          ctx.store,
+          target.owner_id,
+          "friend_request",
+          "新的好友申请",
+          `${pack.world.micropet_id} 想加你为好友`,
+        );
+        ctx.persist();
+        return { friendship, schema_version: SCHEMA_VERSION };
+      } catch (e) {
+        if (e instanceof FriendshipError) {
+          return reply.code(400).send({ error: e.code });
+        }
+        throw e;
+      }
+    },
+  );
+
+  app.post<{ Body: { friendship_id: string } }>(
+    "/api/v1/friends/accept",
+    async (req, reply) => {
+      const account_id = requireAccount(ctx, req, reply);
+      if (!account_id) {
+        return;
+      }
+      const friendship_id = req.body?.friendship_id;
+      const friendship = ctx.store.friendships.get(friendship_id!);
+      if (!friendship) {
+        return reply.code(404).send({ error: "not_found" });
+      }
+      const pack = getWorldForOwner(ctx.store, account_id)!;
+      if (
+        friendship.world_id_b !== pack.world_id &&
+        friendship.world_id_a !== pack.world_id
+      ) {
+        return reply.code(403).send({ error: "forbidden" });
+      }
+      try {
+        const next = acceptFriendship(friendship);
+        ctx.store.friendships.set(friendship_id!, next);
+        ctx.persist();
+        return { friendship: next, schema_version: SCHEMA_VERSION };
+      } catch (e) {
+        if (e instanceof FriendshipError) {
+          return reply.code(400).send({ error: e.code });
+        }
+        throw e;
+      }
+    },
+  );
+
+  app.post<{ Body: { friendship_id: string } }>(
+    "/api/v1/friends/revoke",
+    async (req, reply) => {
+      const account_id = requireAccount(ctx, req, reply);
+      if (!account_id) {
+        return;
+      }
+      const friendship_id = req.body?.friendship_id;
+      const friendship = ctx.store.friendships.get(friendship_id!);
+      if (!friendship) {
+        return reply.code(404).send({ error: "not_found" });
+      }
+      const pack = getWorldForOwner(ctx.store, account_id)!;
+      if (
+        friendship.world_id_a !== pack.world_id &&
+        friendship.world_id_b !== pack.world_id
+      ) {
+        return reply.code(403).send({ error: "forbidden" });
+      }
+      const next = revokeFriendship(friendship);
+      ctx.store.friendships.set(friendship_id!, next);
+      for (const visit of ctx.store.visits.values()) {
+        if (
+          visit.status === "in_progress" &&
+          (visit.host_world_id === pack.world_id ||
+            visit.guest_owner_world_id === pack.world_id)
+        ) {
+          const failed = failVisit(visit, "revoked");
+          ctx.store.visits.set(visit.visit_id, failed);
+        }
+      }
+      ctx.persist();
+      return { friendship: next, schema_version: SCHEMA_VERSION };
+    },
+  );
+
+  app.post<{
+    Body: {
+      host_micropet_id: string;
+      guest_pet_id: string;
+      planned_duration_min?: number;
+      idempotency_key: string;
+    };
+  }>("/api/v1/visit/start", async (req, reply) => {
+    const account_id = requireAccount(ctx, req, reply);
+    if (!account_id) {
+      return;
+    }
+    const {
+      host_micropet_id,
+      guest_pet_id,
+      planned_duration_min,
+      idempotency_key,
+    } = req.body ?? {};
+    if (!host_micropet_id || !guest_pet_id || !idempotency_key) {
+      return reply.code(400).send({ error: "invalid_body" });
+    }
+    if (ctx.store.visitKeys.has(idempotency_key)) {
+      const existing = [...ctx.store.visits.values()].find(
+        (v) => v.idempotency_key === idempotency_key,
+      );
+      return { visit: existing, duplicate: true, schema_version: SCHEMA_VERSION };
+    }
+    const guestPack = getWorldForOwner(ctx.store, account_id)!;
+    const host_world_id = ctx.store.micropetIdToWorldId.get(
+      host_micropet_id.trim().toUpperCase(),
+    );
+    if (!host_world_id) {
+      return reply.code(404).send({ error: "host_not_found" });
+    }
+    const host = ctx.store.worlds.get(host_world_id)!;
+    const guest_pet = ctx.store.pets.get(guest_pet_id);
+    if (!guest_pet || guest_pet.owner_id !== account_id) {
+      return reply.code(404).send({ error: "pet_not_found" });
+    }
+    const frId = ctx.store.friendshipPairIndex.get(
+      friendshipPairKey(host_world_id, guestPack.world_id),
+    );
+    const friendship = frId ? ctx.store.friendships.get(frId) : undefined;
+    if (!canVisit(friendship, host_world_id, guestPack.world_id)) {
+      return reply.code(403).send({ error: "friendship_required" });
+    }
+    try {
+      const visit = createVisitInvite({
+        host_world: host,
+        guest_world: guestPack.world,
+        guest_pet,
+        planned_duration_min,
+        idempotency_key,
+      });
+      ctx.store.visits.set(visit.visit_id, visit);
+      ctx.store.visitKeys.add(idempotency_key);
+      enqueueNotify(
+        ctx.store,
+        host.owner_id,
+        "visit_invite",
+        "有宠来做客",
+        `${guest_pet.name} 想来串门`,
+      );
+      ctx.persist();
+      return { visit, schema_version: SCHEMA_VERSION };
+    } catch (e) {
+      if (e instanceof VisitError) {
+        return reply.code(400).send({ error: e.code });
+      }
+      throw e;
+    }
+  });
+
+  app.post<{ Body: { visit_id: string } }>(
+    "/api/v1/visit/accept",
+    async (req, reply) => {
+      const account_id = requireAccount(ctx, req, reply);
+      if (!account_id) {
+        return;
+      }
+      const visit_id = req.body?.visit_id;
+      const visit = ctx.store.visits.get(visit_id!);
+      if (!visit) {
+        return reply.code(404).send({ error: "not_found" });
+      }
+      const host = ctx.store.worlds.get(visit.host_world_id)!;
+      const guestOwner = ctx.store.worlds.get(visit.guest_owner_world_id)!;
+      const pack = getWorldForOwner(ctx.store, account_id)!;
+      if (pack.world_id !== host.world_id) {
+        return reply.code(403).send({ error: "host_only" });
+      }
+      try {
+        let next = acceptVisit(visit);
+        const worlds = applyVisitToWorlds(next, host, guestOwner, "start");
+        ctx.store.worlds.set(host.world_id, worlds.host);
+        ctx.store.worlds.set(guestOwner.world_id, worlds.guestOwner);
+        ctx.store.visits.set(visit_id!, next);
+        ctx.persist();
+        return { visit: next, schema_version: SCHEMA_VERSION };
+      } catch (e) {
+        if (e instanceof VisitError) {
+          return reply.code(400).send({ error: e.code });
+        }
+        throw e;
+      }
+    },
+  );
+
+  app.post<{
+    Body: { visit_id: string; return_path?: "voice_call" | "reminder" };
+  }>("/api/v1/visit/return", async (req, reply) => {
+    const account_id = requireAccount(ctx, req, reply);
+    if (!account_id) {
+      return;
+    }
+    const visit_id = req.body?.visit_id;
+    const visit = ctx.store.visits.get(visit_id!);
+    if (!visit) {
+      return reply.code(404).send({ error: "not_found" });
+    }
+    const path = req.body?.return_path ?? "reminder";
+    const pack = getWorldForOwner(ctx.store, account_id)!;
+    if (
+      pack.world_id !== visit.guest_owner_world_id &&
+      pack.world_id !== visit.host_world_id
+    ) {
+      return reply.code(403).send({ error: "forbidden" });
+    }
+    const host = ctx.store.worlds.get(visit.host_world_id)!;
+    const guestOwner = ctx.store.worlds.get(visit.guest_owner_world_id)!;
+    const returning = beginReturn(visit, path);
+    const done = completeVisit(returning, path);
+    const worlds = applyVisitToWorlds(done, host, guestOwner, "end");
+    ctx.store.worlds.set(host.world_id, worlds.host);
+    ctx.store.worlds.set(guestOwner.world_id, worlds.guestOwner);
+    ctx.store.visits.set(visit_id!, done);
+    enqueueNotify(
+      ctx.store,
+      guestOwner.owner_id,
+      "visit_return",
+      "宠物回家啦",
+      "串门结束，欢迎看看它的小故事",
+    );
+    ctx.persist();
+    return { visit: done, schema_version: SCHEMA_VERSION };
+  });
+
+  app.get("/api/v1/visit/active", async (req, reply) => {
+    const account_id = requireAccount(ctx, req, reply);
+    if (!account_id) {
+      return;
+    }
+    const pack = getWorldForOwner(ctx.store, account_id)!;
+    const active = [...ctx.store.visits.values()].filter(
+      (v) =>
+        (v.host_world_id === pack.world_id ||
+          v.guest_owner_world_id === pack.world_id) &&
+        (v.status === "invited" ||
+          v.status === "in_progress" ||
+          v.status === "returning"),
+    );
+    return { visits: active, schema_version: SCHEMA_VERSION };
+  });
+}
+
+export function tickVisits(ctx: AppContext): void {
+  const now = Date.now();
+  for (const visit of ctx.store.visits.values()) {
+    if (!visitShouldAutoReturn(visit, now)) {
+      continue;
+    }
+    const host = ctx.store.worlds.get(visit.host_world_id);
+    const guestOwner = ctx.store.worlds.get(visit.guest_owner_world_id);
+    if (!host || !guestOwner) {
+      continue;
+    }
+    const done = completeVisit(visit, "timeout");
+    const worlds = applyVisitToWorlds(done, host, guestOwner, "end");
+    ctx.store.worlds.set(host.world_id, worlds.host);
+    ctx.store.worlds.set(guestOwner.world_id, worlds.guestOwner);
+    ctx.store.visits.set(visit.visit_id, done);
+    enqueueNotify(
+      ctx.store,
+      guestOwner.owner_id,
+      "visit_timeout",
+      "串门时间到",
+      "宠物已自动回家",
+    );
+  }
+}

@@ -6,6 +6,9 @@ import { registerPetRoutes } from "./petRoutes";
 import { registerWorldRoutes } from "./worldRoutes";
 import { registerDeviceRoutes } from "./deviceRoutes";
 import { registerShopRoutes } from "./shopRoutes";
+import { registerSocialRoutes } from "./socialRoutes";
+import { registerEngagementRoutes } from "./engagementRoutes";
+import { registerScheduleRoutes } from "./scheduleRoutes";
 
 export function registerRoutes(app: FastifyInstance, ctx: AppContext) {
   app.get("/health", async () => ({
@@ -30,4 +33,7 @@ export function registerRoutes(app: FastifyInstance, ctx: AppContext) {
   registerPetRoutes(app, ctx);
   registerDeviceRoutes(app, ctx);
   registerShopRoutes(app, ctx);
+  registerSocialRoutes(app, ctx);
+  registerEngagementRoutes(app, ctx);
+  registerScheduleRoutes(app, ctx);
 }

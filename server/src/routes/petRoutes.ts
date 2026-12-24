@@ -11,13 +11,18 @@ import {
   PetGameplayLockedError,
   runCommand,
   simulatePet,
+  recomputeAchievements,
+  recordFeedDay,
   type CleanMode,
   type FeedSource,
 } from "@micropet/shared";
 import type { FastifyInstance } from "fastify";
 import { requireAccount } from "../authMiddleware";
 import type { AppContext } from "../context";
-
+import {
+  ensureProgress,
+  ymdLocal,
+} from "../progress";
 function bumpWorld(ctx: AppContext, world_id: string) {
   const world = ctx.store.worlds.get(world_id);
   if (!world) {
@@ -47,6 +52,11 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
       const next = bindDevice(world, device_id);
       ctx.store.worlds.set(world_id, next);
       ctx.store.deviceTokens.set(device_id, account_id);
+      ctx.store.worlds.set(world_id, {
+        ...next,
+        device_online: true,
+        last_device_seen_at: new Date().toISOString(),
+      });
       ctx.persist();
       return { world: next, schema_version: SCHEMA_VERSION };
     },
@@ -121,6 +131,22 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
     pet = simulatePet(fed.pet, world, { afterFeed: true });
     ctx.store.pets.set(pet_id, pet);
     ctx.store.feedEvents.add(event_id);
+    let progress = ensureProgress(ctx.store, account_id);
+    progress = recordFeedDay(
+      progress,
+      ymdLocal(new Date(), world.timezone_offset_min),
+    );
+    progress = {
+      ...progress,
+      onboarding_flags: {
+        ...progress.onboarding_flags,
+        onboard_d1_feed: true,
+      },
+    };
+    ctx.store.playerProgress.set(
+      account_id,
+      recomputeAchievements(progress, pet),
+    );
     bumpWorld(ctx, world_id);
     if (pet.status === "dead") {
       const t = createTombstone(pet, "neglect");
@@ -161,6 +187,20 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
     }
     const next = applyClean(pet, mode);
     ctx.store.pets.set(pet_id, next);
+    const progress = ensureProgress(ctx.store, account_id);
+    ctx.store.playerProgress.set(account_id, {
+      ...recomputeAchievements(
+        {
+          ...progress,
+          clean_count: progress.clean_count + 1,
+          onboarding_flags: {
+            ...progress.onboarding_flags,
+            onboard_d5_clean: true,
+          },
+        },
+        next,
+      ),
+    });
     bumpWorld(ctx, world_id);
     ctx.persist();
     return { pet: next, schema_version: SCHEMA_VERSION };
@@ -183,6 +223,16 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
       }
       const next = applyMedicine(pet);
       ctx.store.pets.set(pet_id, next);
+      const progress = ensureProgress(ctx.store, account_id);
+      ctx.store.playerProgress.set(account_id, {
+        ...recomputeAchievements(
+          {
+            ...progress,
+            medicine_count: progress.medicine_count + 1,
+          },
+          next,
+        ),
+      });
       ctx.persist();
       return { pet: next, schema_version: SCHEMA_VERSION };
     },
@@ -241,6 +291,36 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
     },
   );
 
+  app.post<{ Body: { pet_id: string } }>(
+    "/api/v1/pet/stroke",
+    async (req, reply) => {
+      const account_id = requireAccount(ctx, req, reply);
+      if (!account_id) {
+        return;
+      }
+      const pet_id = req.body?.pet_id;
+      const pet = ctx.store.pets.get(pet_id!);
+      if (!pet || pet.owner_id !== account_id) {
+        return reply.code(404).send({ error: "pet_not_found" });
+      }
+      const next = {
+        ...pet,
+        mood: Math.min(100, pet.mood + 4),
+      };
+      ctx.store.pets.set(pet_id!, next);
+      const progress = ensureProgress(ctx.store, account_id);
+      ctx.store.playerProgress.set(account_id, {
+        ...progress,
+        onboarding_flags: {
+          ...progress.onboarding_flags,
+          onboard_d1_stroke: true,
+        },
+      });
+      ctx.persist();
+      return { pet: next, schema_version: SCHEMA_VERSION };
+    },
+  );
+
   app.post<{ Body: { pet_id: string; outfit_warmth?: number } }>(
     "/api/v1/pet/outfit",
     async (req, reply) => {
@@ -255,6 +335,14 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
       }
       const next = { ...pet, outfit_warmth };
       ctx.store.pets.set(pet_id!, next);
+      const progress = ensureProgress(ctx.store, account_id);
+      ctx.store.playerProgress.set(account_id, {
+        ...progress,
+        onboarding_flags: {
+          ...progress.onboarding_flags,
+          onboard_d3_outfit: true,
+        },
+      });
       ctx.persist();
       return { pet: next, schema_version: SCHEMA_VERSION };
     },

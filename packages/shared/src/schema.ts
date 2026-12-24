@@ -103,16 +103,22 @@ export interface Tombstone {
 export interface World {
   world_id: string;
   owner_id: string;
+  /** 6–10 位对外 ID，好友搜索用 */
+  micropet_id: string;
   device_id: string | null;
   host_mode: HostMode;
   display_mode: DisplayMode;
   active_pet_id: string | null;
   family_pet_ids: string[];
+  visiting_pet_ids: string[];
+  device_online: boolean;
+  last_device_seen_at: string | null;
   sync_version: number;
   updated_at: string;
   ambient_config: Record<string, unknown>;
   weather_cache: WeatherCache | null;
   gps_city: string | null;
+  timezone_offset_min: number;
 }
 
 export interface WeatherCache {
@@ -130,13 +136,85 @@ export interface FeedSchedule {
   enabled: boolean;
 }
 
+export type VisitStatus =
+  | "invited"
+  | "in_progress"
+  | "returning"
+  | "returned"
+  | "failed"
+  | "timeout";
+
+export type VisitReturnPath = "voice_call" | "reminder" | "timeout";
+
 export interface Visit {
   visit_id: string;
   host_world_id: string;
   guest_pet_id: string;
-  status: "active" | "ended";
-  planned_minutes: number;
-  started_at: string;
+  guest_owner_world_id: string;
+  status: VisitStatus;
+  start_time: string;
+  planned_duration_min: number;
+  return_path: VisitReturnPath | null;
+  actual_return_time: string | null;
+  idempotency_key: string;
+}
+
+export type FriendshipStatus = "pending" | "active" | "revoked";
+
+export interface Friendship {
+  friendship_id: string;
+  world_id_a: string;
+  world_id_b: string;
+  relation_status: FriendshipStatus;
+  permission: "visit_only" | "visit_and_foster";
+  created_at: string;
+  revoked_at: string | null;
+}
+
+export type AchievementId =
+  | "breed_catalog"
+  | "feed_streak_7"
+  | "walk_week_done"
+  | "clean_master"
+  | "first_medicine"
+  | "cognition_30"
+  | "share_once";
+
+export interface PlayerProgress {
+  owner_id: string;
+  unlocked_achievements: AchievementId[];
+  onboarding_flags: Record<string, boolean>;
+  virtual_food_bonus: number;
+  outfit_trial_until: string | null;
+  decoration_fragments: number;
+  share_count: number;
+  feed_streak_days: number;
+  last_feed_ymd: string | null;
+  clean_count: number;
+  medicine_count: number;
+  created_at: string;
+}
+
+export interface NotifyMessage {
+  notify_id: string;
+  owner_id: string;
+  kind: string;
+  title: string;
+  body: string;
+  created_at: string;
+  read: boolean;
+}
+
+export interface ShareCardPayload {
+  pet_name: string;
+  species: Species;
+  breed: string;
+  real_age: RealAge;
+  mood: number;
+  mood_line: string;
+  weather_icon: string | null;
+  temp_c: number | null;
+  milestone: string | null;
 }
 
 export interface Account {

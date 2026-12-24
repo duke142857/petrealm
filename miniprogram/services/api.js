@@ -115,6 +115,75 @@ function mockPay(sku) {
   });
 }
 
+function fetchEngagement() {
+  return request("/api/v1/engagement/state");
+}
+
+function claimOnboarding(flagKey) {
+  return request("/api/v1/onboarding/claim", {
+    method: "POST",
+    data: { flag_key: flagKey },
+  });
+}
+
+function markShare() {
+  return request("/api/v1/share/mark", { method: "POST", data: {} });
+}
+
+function fetchFriends() {
+  return request("/api/v1/friends");
+}
+
+function friendRequest(micropetId) {
+  return request("/api/v1/friends/request", {
+    method: "POST",
+    data: { micropet_id: micropetId },
+  });
+}
+
+function friendAccept(friendshipId) {
+  return request("/api/v1/friends/accept", {
+    method: "POST",
+    data: { friendship_id: friendshipId },
+  });
+}
+
+function visitStart(hostMicropetId, guestPetId, idempotencyKey) {
+  return request("/api/v1/visit/start", {
+    method: "POST",
+    data: {
+      host_micropet_id: hostMicropetId,
+      guest_pet_id: guestPetId,
+      idempotency_key: idempotencyKey,
+    },
+  });
+}
+
+function visitAccept(visitId) {
+  return request("/api/v1/visit/accept", {
+    method: "POST",
+    data: { visit_id: visitId },
+  });
+}
+
+function visitReturn(visitId) {
+  return request("/api/v1/visit/return", {
+    method: "POST",
+    data: { visit_id: visitId, return_path: "voice_call" },
+  });
+}
+
+function fetchActiveVisits() {
+  return request("/api/v1/visit/active");
+}
+
+function strokePet(petId) {
+  return request("/api/v1/pet/stroke", {
+    method: "POST",
+    data: { pet_id: petId },
+  });
+}
+
 module.exports = {
   devLogin,
   fetchWorld,
@@ -128,5 +197,16 @@ module.exports = {
   refreshWeather,
   fetchShop,
   mockPay,
+  fetchEngagement,
+  claimOnboarding,
+  markShare,
+  fetchFriends,
+  friendRequest,
+  friendAccept,
+  visitStart,
+  visitAccept,
+  visitReturn,
+  fetchActiveVisits,
+  strokePet,
   request,
 };

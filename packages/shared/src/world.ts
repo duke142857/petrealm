@@ -5,17 +5,42 @@ export function createWorldForOwner(owner_id: string): World {
   return {
     world_id: newId("world"),
     owner_id,
+    micropet_id: newMicropetId(),
     device_id: null,
     host_mode: "bare_host",
     display_mode: "ambient",
     active_pet_id: null,
     family_pet_ids: [],
+    visiting_pet_ids: [],
+    device_online: false,
+    last_device_seen_at: null,
     sync_version: 1,
     updated_at: now,
     ambient_config: {},
     weather_cache: null,
     gps_city: null,
+    timezone_offset_min: 480,
   };
+}
+
+export function patchWorldLegacy(world: World): World {
+  const base = { ...world };
+  if (!base.micropet_id) {
+    base.micropet_id = newMicropetId();
+  }
+  if (!base.visiting_pet_ids) {
+    base.visiting_pet_ids = [];
+  }
+  if (base.device_online === undefined) {
+    base.device_online = false;
+  }
+  if (base.last_device_seen_at === undefined) {
+    base.last_device_seen_at = null;
+  }
+  if (base.timezone_offset_min === undefined) {
+    base.timezone_offset_min = 480;
+  }
+  return base;
 }
 
 export function bindDevice(world: World, device_id: string): World {
@@ -61,4 +86,13 @@ export class PetGameplayLockedError extends Error {
 function newId(prefix: string): string {
   const rand = Math.random().toString(36).slice(2, 10);
   return `${prefix}_${rand}`;
+}
+
+function newMicropetId(): string {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let id = "";
+  for (let i = 0; i < 8; i += 1) {
+    id += alphabet[Math.floor(Math.random() * alphabet.length)];
+  }
+  return id;
 }

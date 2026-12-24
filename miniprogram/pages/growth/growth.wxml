@@ -1,0 +1,32 @@
+<view class="wrap">
+  <view class="card" wx:if="{{rhythm}}">
+  <text>作息：{{rhythm.phase}} · 亮度 {{rhythm.brightness_pct}}%</text>
+  </view>
+  <view class="card" wx:if="{{celebration.kind !== 'none'}}">
+    <text>今日仪式：{{celebration.kind}}</text>
+  </view>
+
+  <view class="section-title">首周任务（第 {{dayIndex}} 天）</view>
+  <block wx:for="{{tasks}}" wx:key="flag_key">
+    <view class="row">
+      <view>
+        <text class="task-title">{{item.title}}</text>
+        <text class="reward">{{item.reward_label}}</text>
+      </view>
+      <button
+        wx:if="{{item.claimable && !item.claimed}}"
+        size="mini"
+        bindtap="onClaim"
+        data-key="{{item.flag_key}}"
+      >领取</button>
+      <text wx:elif="{{item.claimed}}" class="done">已领</text>
+    </view>
+  </block>
+
+  <view class="section-title">成就</view>
+  <view class="badges">
+    <text wx:for="{{achievements}}" wx:key="*this" class="badge">{{item}}</text>
+  </view>
+
+  <button class="btn" bindtap="onShare">晒一下</button>
+</view>

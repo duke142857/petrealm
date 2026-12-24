@@ -2,7 +2,7 @@
   <view class="card ambient" wx:if="{{world.host_mode === 'bare_host'}}">
     <text class="title">桌面模式</text>
     <text class="sub">天气与时钟在方块上展示</text>
-    <text class="hint">device: {{world.device_id || '未绑机'}}</text>
+    <text class="hint">微宠 ID {{world.micropet_id}} · device {{world.device_id || '未绑机'}}</text>
     <button class="btn primary" bindtap="goAdopt">接一只回家</button>
     <button class="btn" bindtap="goBind">绑机 / 换设备</button>
   </view>
@@ -18,6 +18,10 @@
     </view>
   </view>
 
+  <view class="links">
+    <button class="btn ghost" bindtap="goSocial">好友串门</button>
+    <button class="btn ghost" bindtap="goGrowth">成长任务</button>
+  </view>
   <button class="btn ghost" bindtap="onWeather">刷新天气</button>
   <button class="btn ghost" bindtap="onRefresh">刷新状态</button>
   <view class="tomb" wx:if="{{tombstones.length}}">

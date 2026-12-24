@@ -32,6 +32,14 @@ interface SerializedStore {
   feedEvents: string[];
   deviceTokens: [string, string][];
   schedules: [string, unknown][];
+  friendships: [string, unknown][];
+  friendshipPairIndex: [string, string][];
+  visits: [string, unknown][];
+  micropetIdToWorldId: [string, string][];
+  playerProgress: [string, unknown][];
+  notifications: [string, unknown][];
+  visitKeys: string[];
+  scheduleFireKeys: string[];
 }
 
 function hydrate(store: MemoryStore, data: SerializedStore): void {
@@ -44,6 +52,14 @@ function hydrate(store: MemoryStore, data: SerializedStore): void {
   store.feedEvents = new Set(data.feedEvents);
   store.deviceTokens = new Map(data.deviceTokens);
   store.schedules = new Map(data.schedules as never);
+  store.friendships = new Map(data.friendships as never ?? []);
+  store.friendshipPairIndex = new Map(data.friendshipPairIndex ?? []);
+  store.visits = new Map(data.visits as never ?? []);
+  store.micropetIdToWorldId = new Map(data.micropetIdToWorldId ?? []);
+  store.playerProgress = new Map(data.playerProgress as never ?? []);
+  store.notifications = new Map(data.notifications as never ?? []);
+  store.visitKeys = new Set(data.visitKeys ?? []);
+  store.scheduleFireKeys = new Set(data.scheduleFireKeys ?? []);
 }
 
 function dehydrate(store: MemoryStore): SerializedStore {
@@ -57,5 +73,13 @@ function dehydrate(store: MemoryStore): SerializedStore {
     feedEvents: [...store.feedEvents],
     deviceTokens: [...store.deviceTokens.entries()],
     schedules: [...store.schedules.entries()],
+    friendships: [...store.friendships.entries()],
+    friendshipPairIndex: [...store.friendshipPairIndex.entries()],
+    visits: [...store.visits.entries()],
+    micropetIdToWorldId: [...store.micropetIdToWorldId.entries()],
+    playerProgress: [...store.playerProgress.entries()],
+    notifications: [...store.notifications.entries()],
+    visitKeys: [...store.visitKeys],
+    scheduleFireKeys: [...store.scheduleFireKeys],
   };
 }

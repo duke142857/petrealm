@@ -1,0 +1,46 @@
+.wrap {
+  padding: 24rpx;
+  color: #e8eef5;
+}
+.card {
+  background: #1a2332;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 24rpx;
+}
+.label {
+  font-size: 24rpx;
+  color: #8a9aab;
+  display: block;
+}
+.id {
+  font-size: 40rpx;
+  font-weight: 600;
+  letter-spacing: 4rpx;
+}
+.input {
+  background: #0f1419;
+  padding: 16rpx;
+  border-radius: 8rpx;
+  margin-bottom: 16rpx;
+  color: #fff;
+}
+.btn {
+  background: #3d8bfd;
+  color: #fff;
+}
+.section-title {
+  margin: 24rpx 0 12rpx;
+  color: #8a9aab;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 0;
+  border-bottom: 1px solid #2a3544;
+}
+.visit {
+  flex-wrap: wrap;
+  gap: 12rpx;
+}

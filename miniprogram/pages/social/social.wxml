@@ -1,0 +1,36 @@
+<view class="wrap">
+  <view class="card">
+    <text class="label">我的微宠 ID</text>
+    <text class="id">{{micropetId}}</text>
+  </view>
+
+  <view class="card">
+    <input class="input" placeholder="输入好友微宠 ID" value="{{friendId}}" bindinput="onFriendId" />
+    <button class="btn" bindtap="onAddFriend">加好友</button>
+  </view>
+
+  <view class="section-title">好友</view>
+  <block wx:for="{{friends}}" wx:key="friendship_id">
+    <view class="row">
+      <text>{{item.label}}</text>
+      <text class="status">{{item.status}}</text>
+      <button
+        wx:if="{{item.canAccept}}"
+        size="mini"
+        bindtap="onAccept"
+        data-id="{{item.friendship_id}}"
+      >同意</button>
+    </view>
+  </block>
+
+  <view class="section-title">串门</view>
+  <input class="input" placeholder="去谁家（微宠 ID）" value="{{hostId}}" bindinput="onHostId" />
+  <button class="btn" bindtap="onStartVisit" disabled="{{!pet}}">发起串门</button>
+  <block wx:for="{{visits}}" wx:key="visit_id">
+    <view class="row visit">
+      <text>{{item.summary}}</text>
+      <button wx:if="{{item.canAccept}}" size="mini" bindtap="onAcceptVisit" data-id="{{item.visit_id}}">接待</button>
+      <button wx:if="{{item.canReturn}}" size="mini" bindtap="onReturnVisit" data-id="{{item.visit_id}}">喊回家</button>
+    </view>
+  </block>
+</view>

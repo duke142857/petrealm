@@ -1,8 +1,12 @@
 import type {
   Account,
   FeedSchedule,
+  Friendship,
+  NotifyMessage,
   Pet,
+  PlayerProgress,
   Tombstone,
+  Visit,
   World,
 } from "@micropet/shared";
 
@@ -31,4 +35,20 @@ export class MemoryStore {
   deviceTokens = new Map<string, string>();
 
   schedules = new Map<string, FeedSchedule>();
+
+  friendships = new Map<string, Friendship>();
+
+  friendshipPairIndex = new Map<string, string>();
+
+  visits = new Map<string, Visit>();
+
+  micropetIdToWorldId = new Map<string, string>();
+
+  playerProgress = new Map<string, PlayerProgress>();
+
+  notifications = new Map<string, NotifyMessage>();
+
+  visitKeys = new Set<string>();
+
+  scheduleFireKeys = new Set<string>();
 }
