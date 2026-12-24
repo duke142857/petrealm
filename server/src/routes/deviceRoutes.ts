@@ -1,8 +1,12 @@
 import {
+  applyShakeMotion,
   computeRhythm,
   detectCelebration,
   mergePetState,
+  readMotionAccum,
   SCHEMA_VERSION,
+  writeMotionAccum,
+  type MotionSample,
 } from "@micropet/shared";
 import type { FastifyInstance } from "fastify";
 import type { AppContext } from "../context";
@@ -15,6 +19,7 @@ export function registerDeviceRoutes(app: FastifyInstance, ctx: AppContext) {
       device_id: string;
       device_token?: string;
       pet: Partial<Pet>;
+      motion?: MotionSample;
     };
   }>("/api/v1/device/heartbeat", async (req, reply) => {
     const device_id = req.body?.device_id?.trim();
@@ -37,7 +42,26 @@ export function registerDeviceRoutes(app: FastifyInstance, ctx: AppContext) {
         schema_version: SCHEMA_VERSION,
       };
     }
-    const cloudPet = ctx.store.pets.get(world.active_pet_id)!;
+    let cloudPet = ctx.store.pets.get(world.active_pet_id)!;
+  let motionDisplay = world.device_motion;
+  if (req.body.motion && cloudPet.status !== "dead") {
+    const accum = readMotionAccum(world);
+    const motionResult = applyShakeMotion(
+      cloudPet,
+      req.body.motion,
+      accum,
+    );
+    cloudPet = motionResult.pet;
+    motionDisplay = motionResult.motion;
+    ctx.store.worlds.set(world_id, {
+      ...world,
+      device_motion: motionDisplay,
+      ambient_config: writeMotionAccum(
+        world.ambient_config,
+        motionResult.shake_accum_sec,
+      ),
+    });
+  }
     const devicePet = { ...cloudPet, ...req.body.pet } as Pet;
     const merged = mergePetState(devicePet, cloudPet);
     ctx.store.pets.set(merged.pet_id, merged);
@@ -61,6 +85,7 @@ export function registerDeviceRoutes(app: FastifyInstance, ctx: AppContext) {
       target_state: merged.status,
       rhythm,
       celebration,
+      motion: liveWorld.device_motion,
       schema_version: SCHEMA_VERSION,
     };
   });
@@ -97,6 +122,7 @@ export function registerDeviceRoutes(app: FastifyInstance, ctx: AppContext) {
         pet,
         rhythm,
         celebration,
+        motion: world.device_motion,
         schema_version: SCHEMA_VERSION,
       };
     },

@@ -21,6 +21,7 @@ export function createWorldForOwner(owner_id: string): World {
     gps_city: null,
     timezone_offset_min: 480,
     memorial_pet_id: null,
+    device_motion: null,
   };
 }
 
@@ -43,6 +44,9 @@ export function patchWorldLegacy(world: World): World {
   }
   if (base.memorial_pet_id === undefined) {
     base.memorial_pet_id = null;
+  }
+  if (base.device_motion === undefined) {
+    base.device_motion = null;
   }
   return base;
 }

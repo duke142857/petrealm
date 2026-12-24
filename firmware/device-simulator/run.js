@@ -1,7 +1,11 @@
 const API = process.env.MICROPET_API || "http://127.0.0.1:3780";
 const deviceId = process.argv[2];
+const shakeArg = process.argv.find((a) => a.startsWith("--shake="));
+const shakeIntensity = shakeArg
+  ? Math.min(1, Math.max(0, Number(shakeArg.split("=")[1]) || 0))
+  : 0;
 if (!deviceId) {
-  console.error("usage: node run.js <device_id>");
+  console.error("usage: node run.js <device_id> [--shake=0.7]");
   process.exit(1);
 }
 
@@ -19,10 +23,20 @@ async function heartbeat() {
     body: JSON.stringify({
       device_id: deviceId,
       pet: { hunger: 45 },
+      motion: {
+        intensity: shakeIntensity,
+        window_sec: 15,
+        shaking: shakeIntensity >= 0.22,
+      },
     }),
   });
   const data = await res.json();
-  console.log("heartbeat ->", data.pet?.hunger, data.pet?.status);
+  console.log(
+    "heartbeat ->",
+    data.pet?.hunger,
+    data.pet?.status,
+    data.motion?.tier,
+  );
 }
 
 async function loop() {

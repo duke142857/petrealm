@@ -11,6 +11,7 @@
     <text class="title">{{pet.name}}</text>
     <text class="sub">{{pet.species}} · {{pet.breed}} · 饥饿 {{pet.hunger}}</text>
     <text class="line">心情 {{pet.mood}} · 清洁 {{pet.hygiene}} · {{pet.status}}</text>
+    <text class="line dizzy" wx:if="{{dizzyLabel}}">{{dizzyLabel}}</text>
     <text class="line" wx:if="{{weather}}">天气 {{weather.temp_c}}°C · {{weather.icon}}</text>
     <view class="actions">
       <button class="btn primary" bindtap="onFeed">喂食</button>

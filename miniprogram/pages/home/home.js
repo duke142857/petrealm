@@ -8,6 +8,16 @@ Page({
     pet: null,
     weather: null,
     tombstones: [],
+    dizzyLabel: "",
+  },
+
+  dizzyText(tier) {
+    const map = {
+      mild: "有点晕，晃慢一点",
+      moderate: "晕得厉害，站不稳",
+      severe: "瘫软晕厥，快停下摇晃",
+    };
+    return map[tier] || "";
   },
 
   onShow() {
@@ -36,11 +46,13 @@ Page({
 
   loadWorld() {
     return api.fetchWorld().then((res) => {
+      const tier = res.pet && res.pet.flags && res.pet.flags.dizzy_tier;
       this.setData({
         world: res.world,
         pet: res.pet,
         weather: res.world.weather_cache,
         tombstones: res.tombstones || [],
+        dizzyLabel: tier && tier !== "none" ? this.dizzyText(tier) : "",
       });
     });
   },

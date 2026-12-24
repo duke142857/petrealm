@@ -2,7 +2,7 @@
 
 微宠全栈工程：微信小程序 + HTTP API + 共享领域层 + 设备模拟器
 
-**版权：** 专有软件，保留一切权利。详见 [LICENSE](./LICENSE)（未经书面许可不得使用、复制或商用）。
+**版权：** 广州盛益昌科技有限公司，专有软件。详见 [LICENSE](./LICENSE)。
 
 实现进度见 [docs/IMPLEMENTATION_STATUS.md](./docs/IMPLEMENTATION_STATUS.md)
 

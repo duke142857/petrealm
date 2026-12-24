@@ -18,6 +18,10 @@ export function listUnlockedCommands(pet: Pet): string[] {
 }
 
 export function runCommand(pet: Pet, command: string): Pet {
+  const dizzy = pet.flags.dizzy_tier;
+  if (dizzy === "severe" || dizzy === "moderate") {
+    return pet;
+  }
   const unlocked = listUnlockedCommands(pet);
   if (!unlocked.includes(command)) {
     return pet;

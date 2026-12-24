@@ -36,12 +36,35 @@ export type DeathCause =
 
 export type PendingDeathCause = "none" | "neglect" | "natural_aging";
 
+/** 摇晃导致晕厥表现档位，方块动画与小程序共用 */
+export type DizzinessTier = "none" | "mild" | "moderate" | "severe";
+
 export interface PetFlags {
   hunger_alert?: boolean;
   owner_near?: boolean;
   natural_farewell?: boolean;
   walk_done_today?: boolean;
   outdoor_potty_credit?: boolean;
+  dizzy_tier?: DizzinessTier;
+  dizzy_stagger?: number;
+}
+
+/** 设备上报的单次运动采样，固件加速度计换算后传入 */
+export interface MotionSample {
+  /** 0–1，当前摇动强度 */
+  intensity: number;
+  /** 自上次心跳以来采样窗口秒数 */
+  window_sec: number;
+  /** 是否判定为持续摇晃 */
+  shaking: boolean;
+}
+
+/** 下发方块的表现状态 */
+export interface MotionDisplayState {
+  tier: DizzinessTier;
+  stagger: number;
+  sway_icon: "none" | "dizzy_stars" | "collapse";
+  sound_cue: "none" | "whimper" | "thud";
 }
 
 export interface PetOutfit {
@@ -127,6 +150,7 @@ export interface World {
   gps_city: string | null;
   timezone_offset_min: number;
   memorial_pet_id: string | null;
+  device_motion: MotionDisplayState | null;
 }
 
 export interface WeatherCache {

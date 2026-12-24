@@ -29,3 +29,4 @@ export * from "./portrait";
 export * from "./nfc";
 export * from "./breeding";
 export * from "./petLegacy";
+export * from "./motion";
