@@ -26,6 +26,15 @@
   font-size: 26rpx;
 }
 
+.treat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12rpx;
+  font-size: 28rpx;
+  color: #e8ecf0;
+}
+
 .line.minor {
   font-size: 24rpx;
   margin-bottom: 20rpx;

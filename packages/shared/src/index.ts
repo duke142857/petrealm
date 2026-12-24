@@ -18,6 +18,7 @@ export * from "./tombstone";
 export * from "./weatherFeel";
 export * from "./hygiene";
 export * from "./commands";
+export * from "./trainingTreat";
 export * from "./mergeSync";
 export * from "./visit";
 export * from "./friendship";

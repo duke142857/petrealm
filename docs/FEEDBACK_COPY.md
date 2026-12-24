@@ -38,6 +38,7 @@
 | `command_locked` | 这条口令还没解锁，先多叫名字或练前置动作 |
 | `pet_unresponsive` | 它现在不舒服或晕着，练不动 |
 | `unknown_command` | 没有这个口令 |
+| `training_snack_empty` | 训练零食用完了，去商城补一点或等明日免费额度 |
 | `not_in_family` | 这只宠物不在你的境里 |
 
 ## 陌生外界声（5.9 · 仅狗吠）

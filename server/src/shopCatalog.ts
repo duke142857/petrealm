@@ -6,6 +6,7 @@ export interface CatalogSku {
     | "food"
     | "medicine"
     | "litter"
+    | "training_snack"
     | "prop_block"
     | "outfit"
     | "hardware";
@@ -20,7 +21,13 @@ export const CATALOG: CatalogSku[] = [
   { sku: "virtual_food", name: "虚拟粮包", price_cents: 600, item_type: "food", deliver_qty: 10 },
   { sku: "virtual_food_lux", name: "豪华虚拟粮", price_cents: 1500, item_type: "food", deliver_qty: 10 },
   { sku: "medicine_pack", name: "药品包", price_cents: 2500, item_type: "medicine", deliver_qty: 3 },
-  { sku: "training_snack", name: "训练零食", price_cents: 800, item_type: "food", deliver_qty: 5 },
+  {
+    sku: "training_snack",
+    name: "训练零食",
+    price_cents: 800,
+    item_type: "training_snack",
+    deliver_qty: 5,
+  },
 ];
 
 export function findSku(sku: string): CatalogSku | undefined {

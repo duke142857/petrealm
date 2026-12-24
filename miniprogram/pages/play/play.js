@@ -7,6 +7,9 @@ Page({
     pet: null,
     cognitionPct: 0,
     commands: [],
+    rewardTreat: true,
+    snackQty: 0,
+    freeTreatsLeft: 0,
   },
 
   refreshPet(pet) {
@@ -18,10 +21,19 @@ Page({
     });
   },
 
+  applyTreatMeta(res) {
+    const t = res.training_treat || {};
+    this.setData({
+      snackQty: t.snack_qty || 0,
+      freeTreatsLeft: t.free_remaining ?? 0,
+    });
+  },
+
   onShow() {
     api
       .fetchWorld()
       .then((res) => {
+        this.applyTreatMeta(res);
         if (res.pet) {
           this.refreshPet(res.pet);
         } else {
@@ -29,6 +41,10 @@ Page({
         }
       })
       .catch(() => wx.showToast({ title: "加载失败", icon: "none" }));
+  },
+
+  onRewardTreat(e) {
+    this.setData({ rewardTreat: e.detail.value });
   },
 
   onCommand(e) {
@@ -43,11 +59,19 @@ Page({
       return;
     }
     api
-      .commandPet(pet.pet_id, id)
+      .commandPet(pet.pet_id, id, this.data.rewardTreat)
       .then((res) => {
         this.refreshPet(res.pet);
-        const label = row.label_zh;
-        wx.showToast({ title: `${label} +1`, icon: "success" });
+        const msg =
+          (res.reward && res.reward.message_zh) ||
+          `${row.label_zh} 练成了`;
+        wx.showToast({ title: msg, icon: "success" });
+        return api.fetchWorld();
+      })
+      .then((res) => {
+        if (res) {
+          this.applyTreatMeta(res);
+        }
       })
       .catch((err) => {
         wx.showToast({

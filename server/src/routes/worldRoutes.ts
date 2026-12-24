@@ -11,6 +11,9 @@ import {
   applyLightOverride,
   applyBedtimeHour,
   isWeatherCacheFresh,
+  readTrainingTreatState,
+  freeTreatsRemaining,
+  snackQuantityInInventory,
   type LightOverride,
 } from "@petrealm/shared";
 import type { FastifyInstance } from "fastify";
@@ -69,6 +72,17 @@ export function registerWorldRoutes(app: FastifyInstance, ctx: AppContext) {
       pack.world,
       pet,
     );
+    const inv = listInventory(ctx.store, account_id);
+    const now = new Date();
+    const treatState = readTrainingTreatState(
+      pack.world.ambient_config,
+      now,
+      pack.world.timezone_offset_min,
+    );
+    const training_treat = {
+      snack_qty: snackQuantityInInventory(inv),
+      free_remaining: freeTreatsRemaining(treatState),
+    };
     return {
       world: pack.world,
       pet,
@@ -77,6 +91,7 @@ export function registerWorldRoutes(app: FastifyInstance, ctx: AppContext) {
       tombstones,
       meal_status,
       rhythm,
+      training_treat,
       default_visit_host_realm_id,
       schema_version: SCHEMA_VERSION,
     };

@@ -1,4 +1,11 @@
 import type { Pet } from "./schema";
+import {
+  deltasForTrainReward,
+  rollTrainRewardTier,
+  rewardCopyZh,
+  type TreatKind,
+  type TrainRewardTier,
+} from "./trainingTreat";
 
 /** PRD 5.3 口令 id（语音 / 按钮 / 训练块统一） */
 export type CommandId = "come" | "sit" | "shake" | "down" | "roll" | "fetch";
@@ -126,27 +133,39 @@ function petUnresponsive(pet: Pet): boolean {
   return false;
 }
 
-function proficiencyGain(pet: Pet, current: number): number {
-  if (current >= 95) {
-    return 1;
-  }
-  if (
-    pet.status === "sick_mild" ||
-    pet.status === "sick_severe" ||
-    pet.status === "recovering"
-  ) {
-    return 2;
-  }
-  return 4;
+export interface TrainRewardReport {
+  tier: TrainRewardTier;
+  treat_kind: TreatKind;
+  proficiency_delta: number;
+  message_zh: string;
 }
 
 export type CommandOutcome = "success" | "locked" | "unresponsive" | "unknown";
 
+/** 不扣奖、不改状态，仅判断本次能否练 */
+export function evaluateCommand(pet: Pet, command: string): CommandOutcome {
+  const def = commandDef(command);
+  if (!def) {
+    return "unknown";
+  }
+  if (petUnresponsive(pet)) {
+    return "unresponsive";
+  }
+  if (!isCommandUnlocked(pet, def)) {
+    return "locked";
+  }
+  return "success";
+}
+
 export function runCommand(
   pet: Pet,
   command: string,
-  opts?: { training_boost?: boolean },
-): { pet: Pet; outcome: CommandOutcome } {
+  opts?: {
+    /** @deprecated 用 reward_treat + treat_kind */
+    training_boost?: boolean;
+    treat_kind?: TreatKind;
+  },
+): { pet: Pet; outcome: CommandOutcome; reward?: TrainRewardReport } {
   const def = commandDef(command);
   if (!def) {
     return { pet, outcome: "unknown" };
@@ -159,22 +178,48 @@ export function runCommand(
   }
   const command_proficiency = { ...pet.command_proficiency };
   const prev = proficiencyOf(pet, def.id);
-  let delta = proficiencyGain(pet, prev);
-  if (opts?.training_boost) {
-    delta = Math.min(PROFICIENCY_MAX - prev, delta + 2);
+  let treat_kind: TreatKind = opts?.treat_kind ?? "none";
+  if (opts?.training_boost && treat_kind === "none") {
+    treat_kind = "snack";
   }
+  const withTreat = treat_kind === "snack" || treat_kind === "free";
+  const tier = rollTrainRewardTier({
+    mood: pet.mood,
+    proficiency_before: prev,
+    with_treat: withTreat,
+  });
+  const sick =
+    pet.status === "sick_mild" ||
+    pet.status === "sick_severe" ||
+    pet.status === "recovering";
+  const { proficiency, mood, cognition } = deltasForTrainReward(
+    tier,
+    treat_kind,
+    prev,
+    sick,
+  );
+  const delta = Math.min(PROFICIENCY_MAX - prev, proficiency);
   command_proficiency[def.id] = Math.min(PROFICIENCY_MAX, prev + delta);
-  const mood = Math.min(100, pet.mood + 2);
-  const name_cognition = Math.min(100, pet.name_cognition + COGNITION_PER_SUCCESS);
+  const nextMood = Math.min(100, pet.mood + mood);
+  const name_cognition = Math.min(
+    100,
+    pet.name_cognition + (treat_kind === "none" ? COGNITION_PER_SUCCESS : cognition),
+  );
   const cognition_peak = Math.max(pet.cognition_peak, name_cognition);
   return {
     pet: {
       ...pet,
       command_proficiency,
-      mood,
+      mood: nextMood,
       name_cognition,
       cognition_peak,
     },
     outcome: "success",
+    reward: {
+      tier,
+      treat_kind,
+      proficiency_delta: delta,
+      message_zh: rewardCopyZh(tier, treat_kind),
+    },
   };
 }

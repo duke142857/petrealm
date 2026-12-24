@@ -17,7 +17,7 @@
 | 常串境邻 | 默认 host | `visitPrefs.ts` · `/world/visit-default` |
 | 用户文案 | FEEDBACK_COPY | `userCopy.ts` + 小程序 `utils/userCopy.js` |
 | 5.25 背光/作息 | 日出–日落 · 就寝熄灯 · 手动灯 · 30min 天气缓存 · 夜间静音联动 | `solar.ts` · `rhythm.ts` · `/world/light` `/world/bedtime` · `displayCopy.js` |
-| 5.3 口令训练 | 六口令解锁树 · 熟练 0–100 · 玩耍 Tab 进度条 | `commands.ts` · `POST /pet/command` · `pages/play` |
+| 5.3 口令训练 | 六口令 · 熟练条 · 奖零食分档 · 每日 3 免费 · NFC 玩具块 | `trainingTreat.ts` · `reward_treat` · `pages/play` |
 | A-08 境邻赠宠 | transfer_count、cooldown | `transfer.ts` `gift-transfer` API |
 | A-20 境邻赠礼 | send/accept/decline/cancel、限额、24h | `giftRoutes.ts` `neighborGift.ts`、商城/境邻 UI |
 | 5.19 S0 | 架认领 | `shelter.ts` `shelterRoutes.ts` |

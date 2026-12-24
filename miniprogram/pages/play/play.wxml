@@ -9,6 +9,11 @@
 
   <view class="card">
     <text class="section-title">口令训练</text>
+    <view class="treat-row">
+      <text>做对了奖零食</text>
+      <switch checked="{{rewardTreat}}" bindchange="onRewardTreat" />
+    </view>
+    <text class="line minor">零食 {{snackQty}} 块 · 今日免费额度 {{freeTreatsLeft}} 次 · 做得好加成更高</text>
     <text class="line minor">进度条满格表示这条动作很熟练；生病或晕眩时会练不动</text>
     <block wx:for="{{commands}}" wx:key="id">
       <view class="cmd-row {{item.unlocked ? '' : 'locked'}}">

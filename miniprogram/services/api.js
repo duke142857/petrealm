@@ -83,10 +83,14 @@ function medicinePet(petId) {
   });
 }
 
-function commandPet(petId, command) {
+function commandPet(petId, command, rewardTreat) {
   return request("/api/v1/pet/command", {
     method: "POST",
-    data: { pet_id: petId, command },
+    data: {
+      pet_id: petId,
+      command,
+      reward_treat: rewardTreat !== false,
+    },
   });
 }
 

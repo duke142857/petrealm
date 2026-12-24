@@ -21,6 +21,10 @@ import {
   createTombstone,
   PetGameplayLockedError,
   runCommand,
+  evaluateCommand,
+  consumeFreeTreatSlot,
+  canAffordRewardTreat,
+  snackQuantityInInventory,
   simulatePet,
   recomputeAchievements,
   recordFeedDay,
@@ -34,7 +38,7 @@ import {
   ensureProgress,
   ymdLocal,
 } from "../progress";
-import { tryConsumeSku } from "../inventoryStore";
+import { grantSku, listInventory, tryConsumeSku } from "../inventoryStore";
 function bumpWorld(ctx: AppContext, world_id: string) {
   const world = ctx.store.worlds.get(world_id);
   if (!world) {
@@ -102,6 +106,7 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
     ctx.store.pets.set(pet.pet_id, pet);
     const nextWorld = attachPetToWorld(world, pet.pet_id);
     ctx.store.worlds.set(world_id, nextWorld);
+    grantSku(ctx.store, account_id, "training_snack", "training_snack", 5);
     ctx.persist();
     return { world: nextWorld, pet, schema_version: SCHEMA_VERSION };
   });
@@ -272,44 +277,91 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
     },
   );
 
-  app.post<{ Body: { pet_id: string; command: string; training_boost?: boolean } }>(
-    "/api/v1/pet/command",
-    async (req, reply) => {
-      const account_id = requireAccount(ctx, req, reply);
-      if (!account_id) {
-        return;
+  app.post<{
+    Body: {
+      pet_id: string;
+      command: string;
+      training_boost?: boolean;
+      reward_treat?: boolean;
+    };
+  }>("/api/v1/pet/command", async (req, reply) => {
+    const account_id = requireAccount(ctx, req, reply);
+    if (!account_id) {
+      return;
+    }
+    const { pet_id, command } = req.body ?? {};
+    if (!pet_id || !command) {
+      return reply.code(400).send({ error: "invalid_body" });
+    }
+    const pet = ctx.store.pets.get(pet_id);
+    if (!pet || pet.owner_id !== account_id) {
+      return reply.code(404).send({ error: "pet_not_found" });
+    }
+    const world_id = ctx.store.ownerToWorldId.get(account_id);
+    const world = world_id ? ctx.store.worlds.get(world_id) : null;
+    const reward_treat =
+      req.body?.reward_treat === true || req.body?.training_boost === true;
+    const now = new Date();
+    if (reward_treat && world) {
+      const snackQty = snackQuantityInInventory(
+        listInventory(ctx.store, account_id),
+      );
+      if (
+        !canAffordRewardTreat(
+          snackQty,
+          world.ambient_config,
+          now,
+          world.timezone_offset_min,
+        )
+      ) {
+        return reply.code(409).send({ error: "training_snack_empty" });
       }
-      const { pet_id, command } = req.body ?? {};
-      if (!pet_id || !command) {
-        return reply.code(400).send({ error: "invalid_body" });
+    } else if (reward_treat && !world) {
+      return reply.code(409).send({ error: "training_snack_empty" });
+    }
+    const outcome = evaluateCommand(pet, command);
+    if (outcome === "locked") {
+      return reply.code(403).send({ error: "command_locked" });
+    }
+    if (outcome === "unresponsive") {
+      return reply.code(409).send({ error: "pet_unresponsive" });
+    }
+    if (outcome === "unknown") {
+      return reply.code(400).send({ error: "unknown_command" });
+    }
+    let treat_kind: "snack" | "free" | "none" = "none";
+    if (reward_treat && world) {
+      if (tryConsumeSku(ctx.store, account_id, "training_snack", 1)) {
+        treat_kind = "snack";
+      } else {
+        const slot = consumeFreeTreatSlot(
+          world.ambient_config,
+          now,
+          world.timezone_offset_min,
+        );
+        if (!slot.ok) {
+          return reply.code(409).send({ error: "training_snack_empty" });
+        }
+        treat_kind = "free";
+        ctx.store.worlds.set(world_id!, {
+          ...world,
+          ambient_config: slot.ambient,
+          sync_version: world.sync_version + 1,
+          updated_at: now.toISOString(),
+        });
       }
-      const pet = ctx.store.pets.get(pet_id);
-      if (!pet || pet.owner_id !== account_id) {
-        return reply.code(404).send({ error: "pet_not_found" });
-      }
-      const training_boost = req.body?.training_boost === true;
-      const { pet: next, outcome } = runCommand(pet, command, {
-        training_boost,
-      });
-      if (outcome === "locked") {
-        return reply.code(403).send({ error: "command_locked" });
-      }
-      if (outcome === "unresponsive") {
-        return reply.code(409).send({ error: "pet_unresponsive" });
-      }
-      if (outcome === "unknown") {
-        return reply.code(400).send({ error: "unknown_command" });
-      }
-      ctx.store.pets.set(pet_id, next);
-      ctx.persist();
-      return {
-        pet: next,
-        command: command,
-        outcome,
-        schema_version: SCHEMA_VERSION,
-      };
-    },
-  );
+    }
+    const result = runCommand(pet, command, { treat_kind });
+    ctx.store.pets.set(pet_id, result.pet);
+    ctx.persist();
+    return {
+      pet: result.pet,
+      command,
+      outcome: "success",
+      reward: result.reward,
+      schema_version: SCHEMA_VERSION,
+    };
+  });
 
   app.post<{ Body: { pet_id: string; minutes?: number } }>(
     "/api/v1/pet/walk",
@@ -457,6 +509,7 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
       pet_id: string;
       block_uid: string;
       event_id: string;
+      command?: string;
     };
   }>("/api/v1/pet/nfc-feed", async (req, reply) => {
     const account_id = requireAccount(ctx, req, reply);
@@ -501,6 +554,40 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
     }
     if (block.block_category === "visit_gate") {
       return reply.code(400).send({ error: "use_visit_nfc" });
+    }
+    if (block.block_category === "toy") {
+      const command = req.body?.command ?? "sit";
+      const pre = evaluateCommand(pet, command);
+      if (pre === "locked") {
+        return reply.code(403).send({ error: "command_locked" });
+      }
+      if (pre === "unresponsive") {
+        return reply.code(409).send({ error: "pet_unresponsive" });
+      }
+      if (pre === "unknown") {
+        return reply.code(400).send({ error: "unknown_command" });
+      }
+      if (!tryConsumeSku(ctx.store, account_id, block.item_sku, 1)) {
+        return reply.code(409).send({ error: "training_snack_empty" });
+      }
+      const trained = runCommand(pet, command, { treat_kind: "snack" });
+      ctx.store.pets.set(pet_id!, trained.pet);
+      ctx.store.consumeLogs.push({
+        log_id: `log_${event_id}`,
+        pet_id: pet.pet_id,
+        action: "train",
+        item_sku: block.item_sku,
+        qty: 1,
+        source: "block",
+        ts: new Date().toISOString(),
+      });
+      ctx.persist();
+      return {
+        pet: trained.pet,
+        block,
+        reward: trained.reward,
+        schema_version: SCHEMA_VERSION,
+      };
     }
     if (block.item_sku !== "medicine_pack") {
       tryConsumeSku(ctx.store, account_id, block.item_sku, 1);
