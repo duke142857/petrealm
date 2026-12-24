@@ -43,7 +43,7 @@ Page({
       wx.showToast({ title: "暂无宠物", icon: "none" });
       return;
     }
-    const text = `${card.pet_name} · ${card.mood_line} · 方宠小宠界`;
+    const text = `${card.pet_name} · ${card.mood_line} · 宠·境`;
     api.markShare().then(() => {
       wx.setClipboardData({
         data: text,
