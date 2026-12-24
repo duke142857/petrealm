@@ -1,4 +1,5 @@
 import {
+  NFC_BLOCKS,
   SCHEMA_VERSION,
   mockWeatherForCity,
   patchPetLegacy,
@@ -37,6 +38,22 @@ export function registerWorldRoutes(app: FastifyInstance, ctx: AppContext) {
       family_pets: family,
       inventory: listInventory(ctx.store, account_id),
       tombstones,
+      schema_version: SCHEMA_VERSION,
+    };
+  });
+
+  app.get("/api/v1/world/nfc-blocks", async (req, reply) => {
+    const account_id = requireAccount(ctx, req, reply);
+    if (!account_id) {
+      return;
+    }
+    const pack = getWorldForOwner(ctx.store, account_id)!;
+    const bound = [...ctx.store.nfcBlockBindings.values()].filter(
+      (b) => b.world_id === pack.world_id,
+    );
+    return {
+      bindings: bound,
+      catalog: NFC_BLOCKS,
       schema_version: SCHEMA_VERSION,
     };
   });

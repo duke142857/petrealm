@@ -449,6 +449,7 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
         block_uid!,
         world_id,
         account_id,
+        block,
       );
     } catch (e) {
       if (e instanceof NfcBlockBindError) {

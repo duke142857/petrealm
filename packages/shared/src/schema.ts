@@ -396,17 +396,32 @@ export interface ShelterListing {
   listed_at: string;
 }
 
+export type NfcBlockCategory =
+  | "food_deluxe"
+  | "medicine"
+  | "toy"
+  | "train"
+  | "scene"
+  | "collector"
+  | "litter";
+
 export interface NfcBlockDef {
   block_uid: string;
   item_sku: string;
   feed_bonus: number;
   label: string;
+  block_category: NfcBlockCategory;
+  /** 块在这一方宠·境里的分工文案（5.12.5） */
+  role_hint: string;
 }
 
-/** 实体 NFC 块与单方宠·境 World 一对一；5.12.4 */
+/** 一块 UID 只属一方宠·境；一方宠·境可绑多块；5.12.4 */
 export interface NfcBlockBinding {
   block_uid: string;
   world_id: string;
   owner_id: string;
+  block_sku: string;
+  block_category: NfcBlockCategory;
+  label: string;
   bound_at: string;
 }
