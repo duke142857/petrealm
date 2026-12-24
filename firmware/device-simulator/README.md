@@ -3,7 +3,7 @@
 在无 ESP32 硬件时模拟方块心跳与 desired 拉取
 
 ```bash
-cd micropet
+cd petrealm
 npm run build:shared
 node firmware/device-simulator/run.js <device_id>
 # 联调 5.30 摇晃晕厥

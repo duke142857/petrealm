@@ -40,6 +40,7 @@ export const DOG_FOOD_BRANDS_ZH = [
   "迪尤克",
   "朗仕",
   "思宝",
+  "佰芙",
 ] as const;
 
 export const CAT_FOOD_BRANDS_ZH = [
@@ -124,6 +125,7 @@ export const BRAND_SLUG_ZH: Record<string, string> = {
   迪尤克: "diyouke",
   朗仕: "langshi",
   思宝: "siba",
+  佰芙: "baifu",
   素力高: "solid_gold",
   江小傲: "jiangxiaoa",
   弗列加特: "fregate",

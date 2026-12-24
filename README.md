@@ -2,7 +2,7 @@
 
 **宠** 与 **境** 同等重要：透明方块里既有生命，也有可居住的小世界。  
 中文 **宠·境** · 英文 **Pet · Square-Inch**（境在英文主标里蕴含于 Square-Inch）· 工程 **petrealm**  
-全栈：微信小程序 + HTTP API + 共享领域层 + 设备模拟器（Git 目录名可仍为 `micropet`）
+全栈：微信小程序 + HTTP API + 共享领域层 + 设备模拟器
 
 **主张：** 方寸之间，各有一界 · **Slogan：** 一宠一界
 
@@ -22,7 +22,7 @@
 ## 本地开发
 
 ```bash
-cd micropet
+cd petrealm
 npm install
 npm run build:shared
 npm run dev
