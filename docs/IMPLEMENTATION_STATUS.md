@@ -1,6 +1,6 @@
-# PRD 代码实现对照 (微宠 V3.3.7)
+# PRD 代码实现对照 (微宠 V3.3.8)
 
-真源: `../微宠 · 小宠界 产品需求文档（PRD）.md`
+真源: `../微宠 · 小宠界 产品需求文档（PRD）.md`（**5.30** 摇晃晕厥、**6.2.3** IMU）
 
 ## 已在仓库实现的代码面
 
@@ -21,7 +21,7 @@
 | 微信登录 | code2Session（无密钥则 dev 回退） | `wechat.ts` `auth/wechat-login` |
 | A-10 设置 | 推送/静音/纪念开关、解绑、注销 | `accountRoutes.ts` |
 | 6.5 设备 | 心跳、desired、作息/节日下发 | `deviceRoutes.ts` |
-| 摇晃晕厥 | 加速度采样 -> 档位动画 | `motion.ts` 心跳 `motion` 字段 |
+| **5.30** 摇晃晕厥 | PRD 四档 + 6.2.3 IMU | `motion.ts`；固件 P1；模拟器 `--shake=` |
 | 持久化 | **仅 Postgres**（分表 `kv_json` 等）；进程内 Map 为工作集 | `server/src/db/*` `persistPg.ts` `docker-compose.yml` |
 
 ## 故意保留为非代码或 P3（需硬件/外部账号/立项）

@@ -6,6 +6,8 @@
 cd micropet
 npm run build:shared
 node firmware/device-simulator/run.js <device_id>
+# 联调 5.30 摇晃晕厥
+node firmware/device-simulator/run.js <device_id> --shake=0.75
 ```
 
-需先在小程序绑定同一 `device_id`
+需先在小程序绑定同一 `device_id`。心跳携带 `motion`，见 PRD **5.30** / **6.5**
