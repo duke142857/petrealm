@@ -1,4 +1,4 @@
-import { createPlayerProgress, createWorldForOwner } from "@micropet/shared";
+import { createPlayerProgress, createWorldForOwner } from "@fangcun/shared";
 import type { MemoryStore } from "./store";
 
 export function devLogin(store: MemoryStore, open_id: string): string {
@@ -17,7 +17,7 @@ export function devLogin(store: MemoryStore, open_id: string): string {
     const world = createWorldForOwner(account_id);
     store.worlds.set(world.world_id, world);
     store.ownerToWorldId.set(account_id, world.world_id);
-    store.micropetIdToWorldId.set(world.micropet_id, world.world_id);
+    store.realmIdToWorldId.set(world.realm_id, world.world_id);
     store.playerProgress.set(
       account_id,
       createPlayerProgress(account_id),

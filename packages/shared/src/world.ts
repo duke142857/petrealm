@@ -5,7 +5,7 @@ export function createWorldForOwner(owner_id: string): World {
   return {
     world_id: newId("world"),
     owner_id,
-    micropet_id: newMicropetId(),
+    realm_id: newRealmId(),
     device_id: null,
     host_mode: "bare_host",
     display_mode: "ambient",
@@ -26,9 +26,10 @@ export function createWorldForOwner(owner_id: string): World {
 }
 
 export function patchWorldLegacy(world: World): World {
-  const base = { ...world };
-  if (!base.micropet_id) {
-    base.micropet_id = newMicropetId();
+  const raw = world as World & { micropet_id?: string };
+  const base = { ...raw };
+  if (!base.realm_id) {
+    base.realm_id = raw.micropet_id ?? newRealmId();
   }
   if (!base.visiting_pet_ids) {
     base.visiting_pet_ids = [];
@@ -96,7 +97,7 @@ function newId(prefix: string): string {
   return `${prefix}_${rand}`;
 }
 
-function newMicropetId(): string {
+export function newRealmId(): string {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let id = "";
   for (let i = 0; i < 8; i += 1) {

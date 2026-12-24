@@ -1,4 +1,4 @@
-import type { ConsumeLog } from "@micropet/shared";
+import type { ConsumeLog } from "@fangcun/shared";
 import type { MemoryStore } from "./store";
 
 /** 仅用于旧版 store.json 一次性迁入 Postgres，运行期不再写本地 JSON */
@@ -16,7 +16,9 @@ export interface SerializedStore {
   friendships: [string, unknown][];
   friendshipPairIndex: [string, string][];
   visits: [string, unknown][];
-  micropetIdToWorldId: [string, string][];
+  realmIdToWorldId?: [string, string][];
+  /** @deprecated 迁入 Postgres 前的 JSON */
+  micropetIdToWorldId?: [string, string][];
   playerProgress: [string, unknown][];
   notifications: [string, unknown][];
   visitKeys: string[];
@@ -47,7 +49,9 @@ export function hydrateFromSerialized(
   store.friendships = new Map(data.friendships as never ?? []);
   store.friendshipPairIndex = new Map(data.friendshipPairIndex ?? []);
   store.visits = new Map(data.visits as never ?? []);
-  store.micropetIdToWorldId = new Map(data.micropetIdToWorldId ?? []);
+  store.realmIdToWorldId = new Map(
+    data.realmIdToWorldId ?? data.micropetIdToWorldId ?? [],
+  );
   store.playerProgress = new Map(data.playerProgress as never ?? []);
   store.notifications = new Map(data.notifications as never ?? []);
   store.visitKeys = new Set(data.visitKeys ?? []);

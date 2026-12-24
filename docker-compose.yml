@@ -2,9 +2,9 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: micropet
-      POSTGRES_PASSWORD: micropet
-      POSTGRES_DB: micropet
+      POSTGRES_USER: fangcun
+      POSTGRES_PASSWORD: fangcun
+      POSTGRES_DB: fangcun
     ports:
       - "5432:5432"
     volumes:

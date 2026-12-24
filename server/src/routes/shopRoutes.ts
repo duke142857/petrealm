@@ -1,4 +1,4 @@
-import { SCHEMA_VERSION } from "@micropet/shared";
+import { SCHEMA_VERSION } from "@fangcun/shared";
 import type { FastifyInstance } from "fastify";
 import { requireAccount } from "../authMiddleware";
 import type { AppContext } from "../context";

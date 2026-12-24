@@ -4,7 +4,7 @@ import {
   createFeedSchedule,
   scheduleMatches,
   simulatePet,
-} from "@micropet/shared";
+} from "@fangcun/shared";
 import type { FastifyInstance } from "fastify";
 import { requireAccount } from "../authMiddleware";
 import type { AppContext } from "../context";

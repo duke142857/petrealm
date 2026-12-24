@@ -1,5 +1,5 @@
 import Fastify from "fastify";
-import { patchWorldLegacy, seedDefaultShelter } from "@micropet/shared";
+import { patchWorldLegacy, seedDefaultShelter } from "@fangcun/shared";
 import { createContext } from "./context";
 import { closePool, databaseUrl } from "./db/pool";
 import { loadStoreAuto, saveStoreAuto } from "./persistPg";
@@ -60,7 +60,7 @@ function reindexWorlds(store: MemoryStore): void {
   for (const [world_id, world] of store.worlds.entries()) {
     const patched = patchWorldLegacy(world);
     store.worlds.set(world_id, patched);
-    store.micropetIdToWorldId.set(patched.micropet_id, world_id);
+    store.realmIdToWorldId.set(patched.realm_id, world_id);
   }
 }
 

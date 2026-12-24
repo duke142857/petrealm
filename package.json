@@ -1,15 +1,15 @@
 {
-  "name": "micropet",
+  "name": "fangcun",
   "private": true,
   "workspaces": [
     "packages/*",
     "server"
   ],
   "scripts": {
-    "build:shared": "npm run build -w @micropet/shared",
+    "build:shared": "npm run build -w @fangcun/shared",
     "db:up": "docker compose up -d postgres",
-    "dev:server": "npm run dev -w @micropet/server",
+    "dev:server": "npm run dev -w @fangcun/server",
     "dev": "npm run db:up && npm run dev:server",
-    "typecheck": "npm run build:shared && npm run typecheck -w @micropet/server"
+    "typecheck": "npm run build:shared && npm run typecheck -w @fangcun/server"
   }
 }

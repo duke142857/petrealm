@@ -175,4 +175,4 @@ ESP32-S3 开发板 ← 5V 总线（5V/VIN）
 
 ---
 
-*与 PRD V3.3.16、`micropet` 实现对齐；单价为国内分销 rough 参考。*
+*与 PRD V3.3.16、Fangcun 工程实现对齐；单价为国内分销 rough 参考。*

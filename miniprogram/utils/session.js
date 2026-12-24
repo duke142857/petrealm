@@ -1,4 +1,4 @@
-const TOKEN_KEY = "micropet_token";
+const TOKEN_KEY = "fangcun_token";
 
 function getToken() {
   return wx.getStorageSync(TOKEN_KEY) || "";

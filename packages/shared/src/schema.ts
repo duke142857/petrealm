@@ -134,7 +134,8 @@ export interface World {
   world_id: string;
   owner_id: string;
   /** 6–10 位对外 ID，好友搜索用 */
-  micropet_id: string;
+  /** 对外「宠·境 ID」；工程字段 realm = 境 */
+  realm_id: string;
   device_id: string | null;
   host_mode: HostMode;
   display_mode: DisplayMode;

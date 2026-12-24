@@ -1,4 +1,4 @@
-import type { AccountSettings } from "@micropet/shared";
+import type { AccountSettings } from "@fangcun/shared";
 
 export function defaultSettings(owner_id: string): AccountSettings {
   return {

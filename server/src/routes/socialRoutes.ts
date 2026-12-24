@@ -18,12 +18,13 @@ import {
   resolveGameConfig,
   patchPetLegacy,
   TransferError,
-} from "@micropet/shared";
+} from "@fangcun/shared";
 import type { FastifyInstance } from "fastify";
 import { requireAccount } from "../authMiddleware";
 import type { AppContext } from "../context";
 import { enqueueNotify } from "../notify";
 import { getWorldForOwner } from "../worldHelpers";
+import { realmIdFromBody } from "../realmIdBody";
 
 export function registerSocialRoutes(app: FastifyInstance, ctx: AppContext) {
   app.get("/api/v1/friends", async (req, reply) => {
@@ -43,21 +44,21 @@ export function registerSocialRoutes(app: FastifyInstance, ctx: AppContext) {
     return { friendships: list, schema_version: SCHEMA_VERSION };
   });
 
-  app.post<{ Body: { micropet_id: string } }>(
+  app.post<{ Body: { realm_id?: string; micropet_id?: string } }>(
     "/api/v1/friends/request",
     async (req, reply) => {
       const account_id = requireAccount(ctx, req, reply);
       if (!account_id) {
         return;
       }
-      const micropet_id = req.body?.micropet_id?.trim().toUpperCase();
-      if (!micropet_id) {
-        return reply.code(400).send({ error: "micropet_id_required" });
+      const realm_id = realmIdFromBody(req.body ?? undefined);
+      if (!realm_id) {
+        return reply.code(400).send({ error: "realm_id_required" });
       }
       const pack = getWorldForOwner(ctx.store, account_id)!;
-      const target_world_id = ctx.store.micropetIdToWorldId.get(micropet_id);
+      const target_world_id = ctx.store.realmIdToWorldId.get(realm_id);
       if (!target_world_id) {
-        return reply.code(404).send({ error: "micropet_not_found" });
+        return reply.code(404).send({ error: "realm_not_found" });
       }
       const target = ctx.store.worlds.get(target_world_id)!;
       const key = friendshipPairKey(pack.world_id, target_world_id);
@@ -77,7 +78,7 @@ export function registerSocialRoutes(app: FastifyInstance, ctx: AppContext) {
           target.owner_id,
           "friend_request",
           "新的好友申请",
-          `${pack.world.micropet_id} 想加你为好友`,
+          `${pack.world.realm_id} 想加你为好友`,
         );
         ctx.persist();
         return { friendship, schema_version: SCHEMA_VERSION };
@@ -161,7 +162,8 @@ export function registerSocialRoutes(app: FastifyInstance, ctx: AppContext) {
 
   app.post<{
     Body: {
-      host_micropet_id: string;
+      host_realm_id?: string;
+      host_micropet_id?: string;
       guest_pet_id: string;
       planned_duration_min?: number;
       idempotency_key: string;
@@ -171,13 +173,10 @@ export function registerSocialRoutes(app: FastifyInstance, ctx: AppContext) {
     if (!account_id) {
       return;
     }
-    const {
-      host_micropet_id,
-      guest_pet_id,
-      planned_duration_min,
-      idempotency_key,
-    } = req.body ?? {};
-    if (!host_micropet_id || !guest_pet_id || !idempotency_key) {
+    const body = req.body ?? {};
+    const host_realm_id = realmIdFromBody(body, "host_realm_id", "host_micropet_id");
+    const { guest_pet_id, planned_duration_min, idempotency_key } = body;
+    if (!host_realm_id || !guest_pet_id || !idempotency_key) {
       return reply.code(400).send({ error: "invalid_body" });
     }
     if (ctx.store.visitKeys.has(idempotency_key)) {
@@ -187,9 +186,7 @@ export function registerSocialRoutes(app: FastifyInstance, ctx: AppContext) {
       return { visit: existing, duplicate: true, schema_version: SCHEMA_VERSION };
     }
     const guestPack = getWorldForOwner(ctx.store, account_id)!;
-    const host_world_id = ctx.store.micropetIdToWorldId.get(
-      host_micropet_id.trim().toUpperCase(),
-    );
+    const host_world_id = ctx.store.realmIdToWorldId.get(host_realm_id);
     if (!host_world_id) {
       return reply.code(404).send({ error: "host_not_found" });
     }
@@ -307,22 +304,32 @@ export function registerSocialRoutes(app: FastifyInstance, ctx: AppContext) {
   });
 
   app.post<{
-    Body: { pet_id: string; friend_micropet_id: string };
+    Body: {
+      pet_id: string;
+      friend_realm_id?: string;
+      friend_micropet_id?: string;
+    };
   }>("/api/v1/pet/gift-transfer", async (req, reply) => {
     const account_id = requireAccount(ctx, req, reply);
     if (!account_id) {
       return;
     }
-    const { pet_id, friend_micropet_id } = req.body ?? {};
+    const { pet_id } = req.body ?? {};
+    const friend_realm_id = realmIdFromBody(
+      req.body ?? undefined,
+      "friend_realm_id",
+      "friend_micropet_id",
+    );
     let pet = ctx.store.pets.get(pet_id!);
     if (!pet || pet.owner_id !== account_id) {
       return reply.code(404).send({ error: "pet_not_found" });
     }
     pet = patchPetLegacy(pet);
     const pack = getWorldForOwner(ctx.store, account_id)!;
-    const target_world_id = ctx.store.micropetIdToWorldId.get(
-      friend_micropet_id.trim().toUpperCase(),
-    );
+    if (!friend_realm_id) {
+      return reply.code(400).send({ error: "realm_id_required" });
+    }
+    const target_world_id = ctx.store.realmIdToWorldId.get(friend_realm_id);
     if (!target_world_id) {
       return reply.code(404).send({ error: "friend_not_found" });
     }

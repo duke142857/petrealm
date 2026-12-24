@@ -15,7 +15,7 @@ import type {
   Transaction,
   Visit,
   World,
-} from "@micropet/shared";
+} from "@fangcun/shared";
 
 export interface Session {
   token: string;
@@ -49,7 +49,7 @@ export class MemoryStore {
 
   visits = new Map<string, Visit>();
 
-  micropetIdToWorldId = new Map<string, string>();
+  realmIdToWorldId = new Map<string, string>();
 
   playerProgress = new Map<string, PlayerProgress>();
 

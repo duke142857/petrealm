@@ -21,6 +21,6 @@ export function completePortraitJob(job: PortraitJob): PortraitJob {
   return {
     ...job,
     status: "done",
-    result_url: `https://cdn.micropet.local/default/${job.pet_id}.png`,
+    result_url: `https://cdn.fangcun.local/default/${job.pet_id}.png`,
   };
 }

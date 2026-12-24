@@ -134,10 +134,10 @@ function fetchFriends() {
   return request("/api/v1/friends");
 }
 
-function friendRequest(micropetId) {
+function friendRequest(realmId) {
   return request("/api/v1/friends/request", {
     method: "POST",
-    data: { micropet_id: micropetId },
+    data: { realm_id: realmId },
   });
 }
 
@@ -148,11 +148,11 @@ function friendAccept(friendshipId) {
   });
 }
 
-function visitStart(hostMicropetId, guestPetId, idempotencyKey) {
+function visitStart(hostRealmId, guestPetId, idempotencyKey) {
   return request("/api/v1/visit/start", {
     method: "POST",
     data: {
-      host_micropet_id: hostMicropetId,
+      host_realm_id: hostRealmId,
       guest_pet_id: guestPetId,
       idempotency_key: idempotencyKey,
     },

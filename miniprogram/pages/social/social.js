@@ -3,7 +3,7 @@ const { newEventId } = require("../../utils/id");
 
 Page({
   data: {
-    micropetId: "",
+    realmId: "",
     pet: null,
     friendId: "",
     hostId: "",
@@ -36,7 +36,7 @@ Page({
             v.guest_owner_world_id === world.world_id,
         }));
         this.setData({
-          micropetId: world.micropet_id,
+          realmId: world.realm_id,
           pet: worldRes.pet,
           friends,
           visits,

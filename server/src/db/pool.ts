@@ -7,7 +7,7 @@ let pool: pg.Pool | null = null;
 export function databaseUrl(): string {
   const url =
     process.env.DATABASE_URL ??
-    "postgres://micropet:micropet@127.0.0.1:5432/micropet";
+    "postgres://fangcun:fangcun@127.0.0.1:5432/fangcun";
   return url;
 }
 

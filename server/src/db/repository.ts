@@ -78,7 +78,10 @@ export async function loadStoreFromDb(
     client,
     "friendship_pair_index",
   );
-  store.micropetIdToWorldId = await loadStringMap(client, "micropet_id_index");
+  store.realmIdToWorldId = await loadStringMap(client, "realm_id_index");
+  if (store.realmIdToWorldId.size === 0) {
+    store.realmIdToWorldId = await loadStringMap(client, "micropet_id_index");
+  }
 
   store.sessions = new Map();
   const sessionRows = await loadJsonMap(client, "sessions");
@@ -193,7 +196,7 @@ export async function saveStoreToDb(
       "friendship_pair_index",
       store.friendshipPairIndex,
     );
-    await flushStringMap(client, "micropet_id_index", store.micropetIdToWorldId);
+    await flushStringMap(client, "realm_id_index", store.realmIdToWorldId);
 
     await flushSet(client, "feed_events", store.feedEvents);
     await flushSet(client, "visit_keys", store.visitKeys);
