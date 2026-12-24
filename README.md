@@ -21,14 +21,18 @@ PRD 中 P3/Cut 项(合育、真微信支付、ESP32 量产固件等)仍以文档
 cd micropet
 npm install
 npm run build:shared
-npm run dev:server
+npm run dev
 ```
+
+`npm run dev` 会启动 Docker 里的 **Postgres 16**，再启动 API。默认连接：
+
+`postgres://micropet:micropet@127.0.0.1:5432/micropet`（可用 `.env` 的 `DATABASE_URL` 覆盖）
+
+**数据只落 Postgres**（`kv_json` / 索引表 / 幂等集合表），不再使用 `server/data/store.json`。若存在旧 JSON，**首次启动会自动迁入**并重命名为 `store.json.migrated`。
 
 默认 API `http://127.0.0.1:3780`
 
-可选 Postgres：`docker compose up -d` 后执行 `server/sql/001_snapshot.sql`，设置 `DATABASE_URL=postgres://micropet:micropet@127.0.0.1:5432/micropet`
-
-微信登录配置：`WECHAT_APP_ID` / `WECHAT_APP_SECRET`（未配置时 `wechat-login` 用 code 派生开发 open_id）
+微信登录：`WECHAT_APP_ID` / `WECHAT_APP_SECRET`（未配置时 `wechat-login` 走开发回退）
 
 小程序 `miniprogram/env.js` 里把 `apiBaseUrl` 指向本机；开发阶段可在开发者工具勾选不校验合法域名
 

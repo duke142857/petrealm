@@ -1,29 +1,9 @@
-import fs from "node:fs";
-import path from "node:path";
 import type { ConsumeLog } from "@micropet/shared";
 import type { MemoryStore } from "./store";
 
-const DATA_DIR = path.join(__dirname, "..", "data");
-const STORE_FILE = path.join(DATA_DIR, "store.json");
+/** 仅用于旧版 store.json 一次性迁入 Postgres，运行期不再写本地 JSON */
 
-export function loadStore(store: MemoryStore): void {
-  if (!fs.existsSync(STORE_FILE)) {
-    return;
-  }
-  const raw = fs.readFileSync(STORE_FILE, "utf8");
-  const data = JSON.parse(raw) as SerializedStore;
-  hydrateFromSerialized(store, data);
-}
-
-export function saveStore(store: MemoryStore): void {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
-  const data = dehydrate(store);
-  fs.writeFileSync(STORE_FILE, JSON.stringify(data, null, 2), "utf8");
-}
-
-interface SerializedStore {
+export interface SerializedStore {
   accounts: [string, unknown][];
   openIdToAccountId: [string, string][];
   worlds: [string, unknown][];
@@ -51,7 +31,10 @@ interface SerializedStore {
   orderKeys: string[];
 }
 
-export function hydrateFromSerialized(store: MemoryStore, data: SerializedStore): void {
+export function hydrateFromSerialized(
+  store: MemoryStore,
+  data: SerializedStore,
+): void {
   store.accounts = new Map(data.accounts as never);
   store.openIdToAccountId = new Map(data.openIdToAccountId);
   store.worlds = new Map(data.worlds as never);
@@ -79,32 +62,7 @@ export function hydrateFromSerialized(store: MemoryStore, data: SerializedStore)
   store.orderKeys = new Set(data.orderKeys ?? []);
 }
 
-export function dehydrate(store: MemoryStore): SerializedStore {
-  return {
-    accounts: [...store.accounts.entries()],
-    openIdToAccountId: [...store.openIdToAccountId.entries()],
-    worlds: [...store.worlds.entries()],
-    ownerToWorldId: [...store.ownerToWorldId.entries()],
-    pets: [...store.pets.entries()],
-    tombstones: [...store.tombstones.entries()],
-    feedEvents: [...store.feedEvents],
-    deviceTokens: [...store.deviceTokens.entries()],
-    schedules: [...store.schedules.entries()],
-    friendships: [...store.friendships.entries()],
-    friendshipPairIndex: [...store.friendshipPairIndex.entries()],
-    visits: [...store.visits.entries()],
-    micropetIdToWorldId: [...store.micropetIdToWorldId.entries()],
-    playerProgress: [...store.playerProgress.entries()],
-    notifications: [...store.notifications.entries()],
-    visitKeys: [...store.visitKeys],
-    scheduleFireKeys: [...store.scheduleFireKeys],
-    inventory: [...store.inventory.entries()],
-    transactions: [...store.transactions.entries()],
-    orders: [...store.orders.entries()],
-    consumeLogs: store.consumeLogs,
-    settings: [...store.settings.entries()],
-    portraitJobs: [...store.portraitJobs.entries()],
-    shelterListings: [...store.shelterListings.entries()],
-    orderKeys: [...store.orderKeys],
-  };
+/** @deprecated 运行期持久化请用 persistPg.saveStoreAuto */
+export function dehydrate(_store: MemoryStore): SerializedStore {
+  throw new Error("json_dehydrate_removed_use_postgres");
 }

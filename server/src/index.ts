@@ -1,6 +1,7 @@
 import Fastify from "fastify";
 import { patchWorldLegacy, seedDefaultShelter } from "@micropet/shared";
 import { createContext } from "./context";
+import { closePool, databaseUrl } from "./db/pool";
 import { loadStoreAuto, saveStoreAuto } from "./persistPg";
 import { registerRoutes } from "./routes";
 import { tickSchedules } from "./routes/scheduleRoutes";
@@ -11,8 +12,17 @@ const PORT = Number(process.env.PORT ?? 3780);
 
 async function main() {
   const app = Fastify({ logger: true });
+  app.log.info({ database: databaseUrl().replace(/:[^:@]+@/, ":****@") }, "postgres");
   const store = new MemoryStore();
-  await loadStoreAuto(store);
+  try {
+    await loadStoreAuto(store);
+  } catch (err) {
+    console.error(
+      "无法连接 Postgres，请先执行: npm run db:up",
+      err,
+    );
+    process.exit(1);
+  }
   reindexWorlds(store);
   seedShelterIfEmpty(store);
   const ctx = createContext(store);
@@ -26,6 +36,14 @@ async function main() {
   }, 60_000);
 
   await app.listen({ port: PORT, host: "0.0.0.0" });
+
+  const shutdown = async () => {
+    await saveStoreAuto(store);
+    await closePool();
+    process.exit(0);
+  };
+  process.on("SIGINT", shutdown);
+  process.on("SIGTERM", shutdown);
 }
 
 function seedShelterIfEmpty(store: MemoryStore): void {
