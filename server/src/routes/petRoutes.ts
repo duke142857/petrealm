@@ -5,6 +5,10 @@ import {
   FeedRejectedError,
   feedRejectMessage,
   writeFeedRejectFeedback,
+  getPetFoodSku,
+  isStapleFreeFeed,
+  resolveFoodSku,
+  speciesAllowsFood,
   applyMedicine,
   breedingUnavailableReason,
   BREEDING_ENABLED,
@@ -39,6 +43,7 @@ import {
   ymdLocal,
 } from "../progress";
 import { grantSku, listInventory, tryConsumeSku } from "../inventoryStore";
+import { extraListedPartnerFoods } from "../foodPartners";
 function bumpWorld(ctx: AppContext, world_id: string) {
   const world = ctx.store.worlds.get(world_id);
   if (!world) {
@@ -107,6 +112,7 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
     const nextWorld = attachPetToWorld(world, pet.pet_id);
     ctx.store.worlds.set(world_id, nextWorld);
     grantSku(ctx.store, account_id, "training_snack", "training_snack", 5);
+    grantSku(ctx.store, account_id, "food_petrealm_daily", "food", 3);
     ctx.persist();
     return { world: nextWorld, pet, schema_version: SCHEMA_VERSION };
   });
@@ -116,13 +122,14 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
       event_id: string;
       pet_id: string;
       feed_source?: FeedSource;
+      item_sku?: string;
     };
   }>("/api/v1/pet/feed", async (req, reply) => {
     const account_id = requireAccount(ctx, req, reply);
     if (!account_id) {
       return;
     }
-    const { event_id, pet_id, feed_source = "app" } = req.body ?? {};
+    const { event_id, pet_id, feed_source = "app", item_sku } = req.body ?? {};
     if (!event_id || !pet_id) {
       return reply.code(400).send({ error: "invalid_body" });
     }
@@ -144,10 +151,36 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
     if (!pet || pet.owner_id !== account_id) {
       return reply.code(404).send({ error: "pet_not_found" });
     }
+    const foodSku = item_sku ? resolveFoodSku(item_sku) : null;
+  if (foodSku) {
+      const def = getPetFoodSku(foodSku);
+      if (!def) {
+        return reply.code(400).send({ error: "unknown_food_sku" });
+      }
+      if (def.staple_free_feed) {
+        return reply.code(400).send({ error: "use_staple_feed_without_sku" });
+      }
+      if (!speciesAllowsFood(def, pet.species)) {
+        return reply.code(409).send({ error: "food_species_mismatch" });
+      }
+      const listed =
+        def.own_brand ||
+        def.partner_listed ||
+        extraListedPartnerFoods().includes(def.sku);
+      if (!listed) {
+        return reply.code(403).send({ error: "food_not_on_shelf" });
+      }
+      const rows = listInventory(ctx.store, account_id);
+      const row = rows.find((r) => r.item_sku === foodSku);
+      if (!row || row.quantity < 1) {
+        return reply.code(409).send({ error: "food_inventory_empty" });
+      }
+    }
     let fed;
     try {
       fed = applyFeed(pet, feed_source, {
         timezone_offset_min: world.timezone_offset_min,
+        food_sku: foodSku ?? undefined,
       });
     } catch (e) {
       if (e instanceof FeedRejectedError) {
@@ -168,6 +201,9 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
       throw e;
     }
     pet = simulatePet(fed.pet, world, { afterFeed: true });
+    if (foodSku) {
+      tryConsumeSku(ctx.store, account_id, foodSku, 1);
+    }
     ctx.store.pets.set(pet_id, pet);
     ctx.store.feedEvents.add(event_id);
     let progress = ensureProgress(ctx.store, account_id);
@@ -195,6 +231,8 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
     return {
       pet,
       auto_drink: fed.auto_drink,
+      food_label_zh: fed.food_label_zh,
+      nutrition_applied: fed.nutrition_applied,
       schema_version: SCHEMA_VERSION,
     };
   });
@@ -596,6 +634,7 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
     try {
       fed = applyFeed(pet, "nfc_block", {
         timezone_offset_min: world.timezone_offset_min,
+        food_sku: resolveFoodSku(block.item_sku),
       });
     } catch (e) {
       if (e instanceof FeedRejectedError) {

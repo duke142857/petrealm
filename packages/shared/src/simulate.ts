@@ -11,6 +11,11 @@ import { advancePetAge, bumpCareScore, tickNaturalAging } from "./aging";
 import { resolveGameConfig } from "./gameConfig";
 import type { Pet, World } from "./schema";
 import { hygieneAfterMeal } from "./hygiene";
+import { tickNutritionCare } from "./nutrition";
+
+function tickNutritionCareImport(pet: Pet): Pet {
+  return tickNutritionCare(pet, 1);
+}
 
 const HUNGER_SICK_HOURS = 6;
 
@@ -76,6 +81,7 @@ export function simulatePet(
     next = advancePetAge(next, cfg.life_scale);
     next = tickNaturalAging(next, cfg);
     next = bumpCareScore(next, next.care_score >= 50 ? 0.2 : -0.5);
+    next = tickNutritionCareImport(next);
   }
 
   if (options.afterFeed) {

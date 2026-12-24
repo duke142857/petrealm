@@ -1,5 +1,6 @@
 import type { Pet } from "./schema";
 import { defaultLifespanCap } from "./aging";
+import { defaultNutritionCare } from "./nutrition";
 
 export function patchPetLegacy(pet: Pet): Pet {
   const next = { ...pet };
@@ -17,6 +18,9 @@ export function patchPetLegacy(pet: Pet): Pet {
   }
   if (next.portrait_url === undefined) {
     next.portrait_url = null;
+  }
+  if (!next.nutrition_care) {
+    next.nutrition_care = defaultNutritionCare();
   }
   return next;
 }

@@ -8,6 +8,14 @@ const {
   petStatusZh,
 } = require("../../utils/displayCopy");
 
+function nutritionLine(pet) {
+  const n = pet && pet.nutrition_care;
+  if (!n) {
+    return "";
+  }
+  return `养护 毛${Math.floor(n.coat)} 骨${Math.floor(n.bone)} 肌${Math.floor(n.muscle)}`;
+}
+
 Page({
   data: {
     world: {},
@@ -21,6 +29,7 @@ Page({
     rhythmNow: "",
     lightOverride: "auto",
     petStatusLabel: "",
+    nutritionHint: "",
   },
 
   dizzyText(tier) {
@@ -77,6 +86,7 @@ Page({
         dizzyLabel: tier && tier !== "none" ? this.dizzyText(tier) : "",
         mealSummary: res.meal_status ? res.meal_status.summary_zh : "",
         petStatusLabel: res.pet ? petStatusZh(res.pet.status) : "",
+        nutritionHint: res.pet ? nutritionLine(res.pet) : "",
         ...this.rhythmFromResponse(res),
       });
     });
@@ -146,8 +156,14 @@ Page({
     api
       .feedPet(eventId, pet.pet_id)
       .then((res) => {
-        this.setData({ pet: res.pet });
-        wx.showToast({ title: "已喂食", icon: "success" });
+        this.setData({
+          pet: res.pet,
+          nutritionHint: nutritionLine(res.pet),
+        });
+        wx.showToast({
+          title: res.food_label_zh || "宠·境主粮（管饱）",
+          icon: "success",
+        });
       })
       .catch((err) => {
         const msg =

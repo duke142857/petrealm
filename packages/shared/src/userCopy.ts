@@ -31,6 +31,10 @@ export const USER_COPY_ZH: Record<string, string> = {
   pet_unresponsive: "它现在不舒服或晕着，练不动",
   unknown_command: "没有这个口令",
   training_snack_empty: "训练零食用完了，去商城补一点或等明日免费额度",
+  food_inventory_empty: "这袋粮没有了，去商城买或请境邻赠礼",
+  food_not_on_shelf: "这款粮尚未合作上架，暂不可买不可用",
+  food_species_mismatch: "这是给别的物种吃的粮",
+  unknown_food_sku: "没有这款粮食",
   http_error: "网络异常，请稍后再试",
 };
 

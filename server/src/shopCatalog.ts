@@ -1,3 +1,9 @@
+import {
+  getPetFoodSku,
+  resolveFoodSku,
+  foodSummaryZh,
+} from "@petrealm/shared";
+
 export interface CatalogSku {
   sku: string;
   name: string;
@@ -11,6 +17,10 @@ export interface CatalogSku {
     | "outfit"
     | "hardware";
   deliver_qty: number;
+  /** 品牌粮货架文案 */
+  benefit_zh?: string;
+  own_brand?: boolean;
+  partner_ad?: boolean;
 }
 
 export const CATALOG: CatalogSku[] = [
@@ -18,8 +28,6 @@ export const CATALOG: CatalogSku[] = [
   { sku: "B1_corgi", name: "柯基启动包 B1", price_cents: 9900, item_type: "outfit", deliver_qty: 0 },
   { sku: "S0_adopt", name: "架认领 S0", price_cents: 2900, item_type: "outfit", deliver_qty: 0 },
   { sku: "litter_bag", name: "数字猫砂包", price_cents: 1200, item_type: "litter", deliver_qty: 5 },
-  { sku: "virtual_food", name: "虚拟粮包", price_cents: 600, item_type: "food", deliver_qty: 10 },
-  { sku: "virtual_food_lux", name: "豪华虚拟粮", price_cents: 1500, item_type: "food", deliver_qty: 10 },
   { sku: "medicine_pack", name: "药品包", price_cents: 2500, item_type: "medicine", deliver_qty: 3 },
   {
     sku: "training_snack",
@@ -30,6 +38,27 @@ export const CATALOG: CatalogSku[] = [
   },
 ];
 
+export function foodToCatalogSku(sku: string): CatalogSku | undefined {
+  const def = getPetFoodSku(resolveFoodSku(sku));
+  if (!def || def.deliver_qty <= 0) {
+    return undefined;
+  }
+  return {
+    sku: def.sku,
+    name: `${def.brand_zh} ${def.product_zh}`,
+    price_cents: def.price_cents,
+    item_type: "food",
+    deliver_qty: def.deliver_qty,
+    benefit_zh: foodSummaryZh(def),
+    own_brand: def.own_brand,
+    partner_ad: Boolean(def.ad_slot_id),
+  };
+}
+
 export function findSku(sku: string): CatalogSku | undefined {
+  const food = foodToCatalogSku(sku);
+  if (food) {
+    return food;
+  }
   return CATALOG.find((s) => s.sku === sku);
 }

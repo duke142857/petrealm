@@ -1,5 +1,17 @@
 <view class="page">
-  <view class="section-title">商城</view>
+  <view class="section-title">狗粮 / 猫粮货架</view>
+  <text class="hint">{{shelfNote}}</text>
+  <block wx:for="{{foodShelf}}" wx:key="sku">
+    <view class="card food">
+      <text class="title">{{item.name}}</text>
+      <text class="sub" wx:if="{{item.own_brand}}">自有品牌 · {{item.benefit_zh}}</text>
+      <text class="sub" wx:else>合作品牌 · {{item.benefit_zh}}</text>
+      <text class="sub">¥{{item.price_yuan}} · {{item.deliver_qty}} 餐</text>
+      <button class="btn primary" data-sku="{{item.sku}}" bindtap="onBuyFood">购买</button>
+    </view>
+  </block>
+
+  <view class="section-title">主机与耗材</view>
   <block wx:for="{{skus}}" wx:key="sku">
     <view class="card">
       <text class="title">{{item.name}}</text>
@@ -8,19 +20,29 @@
     </view>
   </block>
 
-  <view class="section-title">我的库存 · 境邻赠礼</view>
-  <text class="hint" wx:if="{{!inventory.length}}">购买虚拟粮、猫砂、药品等后可转送境邻</text>
+  <view class="section-title">我的库存</view>
+  <text class="hint" wx:if="{{!inventory.length}}">家园点喂为宠·境主粮（管饱）；买好粮后可在此喂出美毛强骨</text>
   <block wx:for="{{inventory}}" wx:key="inventory_id">
     <view class="card">
       <text class="title">{{item.item_sku}}</text>
       <text class="sub">{{item.item_type}} · 数量 {{item.quantity}}</text>
-      <button
-        class="btn"
-        data-id="{{item.inventory_id}}"
-        data-sku="{{item.item_sku}}"
-        data-qty="{{item.quantity}}"
-        bindtap="onGift"
-      >送给境邻</button>
+      <view class="row-actions">
+        <button
+          wx:if="{{item.item_type === 'food' && activePetId}}"
+          class="btn primary"
+          size="mini"
+          data-sku="{{item.item_sku}}"
+          bindtap="onFeedInv"
+        >用这袋喂</button>
+        <button
+          class="btn"
+          size="mini"
+          data-id="{{item.inventory_id}}"
+          data-sku="{{item.item_sku}}"
+          data-qty="{{item.quantity}}"
+          bindtap="onGift"
+        >送给境邻</button>
+      </view>
     </view>
   </block>
 </view>

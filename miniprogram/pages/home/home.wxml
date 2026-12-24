@@ -33,6 +33,7 @@
       <text class="meal-line">{{mealSummary}}</text>
     </view>
     <text class="line">饥饿 {{pet.hunger}}</text>
+    <text class="line minor" wx:if="{{nutritionHint}}">{{nutritionHint}} · 家园喂为自有主粮</text>
     <text class="line">心情 {{pet.mood}} · 清洁 {{pet.hygiene}} · {{petStatusLabel}}</text>
     <text class="line dizzy" wx:if="{{dizzyLabel}}">{{dizzyLabel}}</text>
     <text class="line" wx:if="{{weather}}">天气 {{weather.temp_c}}°C · {{weather.icon}}</text>

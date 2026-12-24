@@ -12,3 +12,13 @@
   font-size: 24rpx;
   margin-bottom: 16rpx;
 }
+
+.row-actions {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 12rpx;
+}
+
+.card.food {
+  border-left: 4rpx solid #5eb8ff;
+}

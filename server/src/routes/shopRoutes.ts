@@ -1,9 +1,14 @@
-import { SCHEMA_VERSION } from "@petrealm/shared";
+import {
+  SCHEMA_VERSION,
+  shopListedFoodSkus,
+  foodSummaryZh,
+} from "@petrealm/shared";
 import type { FastifyInstance } from "fastify";
 import { requireAccount } from "../authMiddleware";
 import type { AppContext } from "../context";
 import { grantSku, listInventory } from "../inventoryStore";
 import { CATALOG, findSku } from "../shopCatalog";
+import { extraListedPartnerFoods } from "../foodPartners";
 import { wechatPrepayStub } from "../wechat";
 
 function deliverOrder(ctx: AppContext, owner_id: string, sku: string): void {
@@ -21,10 +26,31 @@ function deliverOrder(ctx: AppContext, owner_id: string, sku: string): void {
 }
 
 export function registerShopRoutes(app: FastifyInstance, ctx: AppContext) {
-  app.get("/api/v1/shop/skus", async () => ({
-    skus: CATALOG,
-    schema_version: SCHEMA_VERSION,
-  }));
+  app.get("/api/v1/shop/skus", async () => {
+    const extra = extraListedPartnerFoods();
+    const food_shelf = shopListedFoodSkus(extra).map((f) => ({
+      sku: f.sku,
+      brand_zh: f.brand_zh,
+      product_zh: f.product_zh,
+      name: `${f.brand_zh} ${f.product_zh}`,
+      price_cents: f.price_cents,
+      price_yuan: (f.price_cents / 100).toFixed(2),
+      deliver_qty: f.deliver_qty,
+      own_brand: f.own_brand ?? false,
+      partner_ad: Boolean(f.ad_slot_id),
+      benefit_zh: foodSummaryZh(f),
+      species: f.species,
+    }));
+    return {
+      skus: CATALOG,
+      food_shelf,
+      partner_listing_note:
+        extra.length > 0
+          ? "合作品牌已上架"
+          : "未合作品牌暂不在货架；家园喂食为宠·境主粮（仅饱腹）",
+      schema_version: SCHEMA_VERSION,
+    };
+  });
 
   app.get("/api/v1/shop/inventory", async (req, reply) => {
     const account_id = requireAccount(ctx, req, reply);

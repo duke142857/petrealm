@@ -39,6 +39,13 @@ export type PendingDeathCause = "none" | "neglect" | "natural_aging";
 /** 摇晃导致晕厥表现档位，方块动画与小程序共用 */
 export type DizzinessTier = "none" | "mild" | "moderate" | "severe";
 
+/** 5.11.4 品牌粮滋养：毛发亮泽 / 骨骼 / 肌肉体态 */
+export interface NutritionCare {
+  coat: number;
+  bone: number;
+  muscle: number;
+}
+
 export interface PetFlags {
   hunger_alert?: boolean;
   owner_near?: boolean;
@@ -116,6 +123,8 @@ export interface Pet {
   cooldown_until: string | null;
   lifespan_cap_days: number;
   care_score: number;
+  /** 品牌粮带来的长期护理维度（自有基础粮不提升） */
+  nutrition_care?: NutritionCare;
   portrait_url: string | null;
   flags: PetFlags;
 }

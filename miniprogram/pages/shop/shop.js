@@ -1,12 +1,25 @@
 const api = require("../../services/api");
 const { newEventId } = require("../../utils/id");
+const { messageForError } = require("../../utils/userCopy");
 
 Page({
-  data: { skus: [], inventory: [], neighbors: [] },
+  data: {
+    skus: [],
+    foodShelf: [],
+    shelfNote: "",
+    inventory: [],
+    neighbors: [],
+    activePetId: null,
+  },
 
   onShow() {
-    Promise.all([api.fetchShop(), api.fetchInventory(), api.fetchFriends()])
-      .then(([shopRes, invRes, friendRes]) => {
+    Promise.all([
+      api.fetchShop(),
+      api.fetchInventory(),
+      api.fetchFriends(),
+      api.fetchWorld(),
+    ])
+      .then(([shopRes, invRes, friendRes, worldRes]) => {
         const skus = (shopRes.skus || []).map((s) => ({
           ...s,
           price_yuan: (s.price_cents / 100).toFixed(2),
@@ -19,11 +32,41 @@ Page({
         );
         this.setData({
           skus,
+          foodShelf: shopRes.food_shelf || [],
+          shelfNote: shopRes.partner_listing_note || "",
           inventory: invRes.inventory || [],
           neighbors,
+          activePetId: worldRes.pet ? worldRes.pet.pet_id : null,
         });
       })
       .catch(() => wx.showToast({ title: "加载失败", icon: "none" }));
+  },
+
+  onBuyFood(e) {
+    const sku = e.currentTarget.dataset.sku;
+    this.onBuy({ currentTarget: { dataset: { sku } } });
+  },
+
+  onFeedInv(e) {
+    const sku = e.currentTarget.dataset.sku;
+    const petId = this.data.activePetId;
+    if (!petId) {
+      wx.showToast({ title: "请先接宠物回家", icon: "none" });
+      return;
+    }
+    api
+      .feedPet(newEventId("feed"), petId, sku)
+      .then((res) => {
+        const label = res.food_label_zh || "已喂食";
+        wx.showToast({ title: label, icon: "success" });
+        this.onShow();
+      })
+      .catch((err) => {
+        wx.showToast({
+          title: messageForError(err && err.error),
+          icon: "none",
+        });
+      });
   },
 
   onBuy(e) {

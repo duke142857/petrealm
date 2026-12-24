@@ -58,13 +58,14 @@ function activateB1(payload) {
   });
 }
 
-function feedPet(eventId, petId) {
+function feedPet(eventId, petId, itemSku) {
   return request("/api/v1/pet/feed", {
     method: "POST",
     data: {
       event_id: eventId,
       pet_id: petId,
       feed_source: "app",
+      item_sku: itemSku || undefined,
     },
   });
 }

@@ -1,6 +1,6 @@
-# PRD 代码实现对照 (宠·境 V3.6.3)
+# PRD 代码实现对照 (宠·境 V3.6.5)
 
-真源: [PRD.md](./PRD.md) **V3.6.3**（中文 **宠·境** / 英文 **Pet · Square-Inch** / `realm_id`）
+真源: [PRD.md](./PRD.md) **V3.6.5**（中文 **宠·境** / 英文 **Pet · Square-Inch** / `realm_id`）
 
 ## 已在仓库实现的代码面
 
@@ -13,6 +13,7 @@
 | 5.6 串门 | 云端状态机 | `visit.ts` `socialRoutes.ts` |
 | 5.6.2 串门门牌 NFC | send/accept/return | `nfcVisit.ts` `POST /visit/nfc` |
 | 5.11.3 分餐 | 餐次/拒喂 | `mealPlan.ts` · `meal_status` · `feed_feedback` |
+| 5.11.4 品牌粮 | 合作货架 · 自有管饱 · 营养三维 | `petFoodCatalog.ts` · `nutrition.ts` · `FOOD_PARTNERS_LISTED` |
 | 5.9 陌生外声 | 狗吠/猫静默 | `externalSound.ts` · 心跳 `sound_event` |
 | 常串境邻 | 默认 host | `visitPrefs.ts` · `/world/visit-default` |
 | 用户文案 | FEEDBACK_COPY | `userCopy.ts` + 小程序 `utils/userCopy.js` |
