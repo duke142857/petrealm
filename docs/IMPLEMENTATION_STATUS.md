@@ -1,6 +1,6 @@
-# PRD 代码实现对照 (宠·境 V3.4.5)
+# PRD 代码实现对照 (宠·境 V3.4.6)
 
-真源: [PRD.md](./PRD.md) **V3.4.5**（**Square-Inch Realm** / **Fangcun** / `realm_id`）
+真源: [PRD.md](./PRD.md) **V3.4.6**（**Pet · Realm** / **Fangcun** / `realm_id`）
 
 ## 已在仓库实现的代码面
 

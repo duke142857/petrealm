@@ -1,14 +1,14 @@
 # 宠·境
 
 **宠** 与 **境** 同等重要：透明方块里既有生命，也有可居住的小世界。  
-英文 **Square-Inch Realm** · 工程 **Fangcun**（`@fangcun/*`，方寸）  
+英文 **Pet · Realm**（方寸主张 **Square-Inch** 走副标，见 PRD §2.0.3）· 工程 **Fangcun**  
 全栈：微信小程序 + HTTP API + 共享领域层 + 设备模拟器（Git 目录名可仍为 `micropet`）
 
 **主张：** 方寸之间，各有一界 · **Slogan：** 一宠一界
 
 **版权：** 广州盛益昌科技有限公司，专有软件。详见 [LICENSE](./LICENSE)。
 
-产品真源 [docs/PRD.md](./docs/PRD.md)（**V3.4.5** · §2.0 `realm_id` / Fangcun）· 实现对照 [docs/IMPLEMENTATION_STATUS.md](./docs/IMPLEMENTATION_STATUS.md) · 上架价格 [docs/PRICE_LIST.md](./docs/PRICE_LIST.md) · 硬件采购 [docs/HARDWARE_BOM_DEV.md](./docs/HARDWARE_BOM_DEV.md)
+产品真源 [docs/PRD.md](./docs/PRD.md)（**V3.4.6** · §2.0 中英文名）· 实现对照 [docs/IMPLEMENTATION_STATUS.md](./docs/IMPLEMENTATION_STATUS.md) · 上架价格 [docs/PRICE_LIST.md](./docs/PRICE_LIST.md) · 硬件采购 [docs/HARDWARE_BOM_DEV.md](./docs/HARDWARE_BOM_DEV.md)
 
 ## 目录
 
