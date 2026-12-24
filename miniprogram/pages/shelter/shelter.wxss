@@ -1,0 +1,4 @@
+.wrap { padding: 24rpx; color: #e8eef5; }
+.card { background: #1a2332; padding: 24rpx; margin-bottom: 16rpx; border-radius: 12rpx; }
+.name { font-size: 32rpx; display: block; }
+.sub { color: #8a9aab; font-size: 24rpx; margin: 8rpx 0 16rpx; display: block; }

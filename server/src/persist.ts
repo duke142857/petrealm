@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import type { ConsumeLog } from "@micropet/shared";
 import type { MemoryStore } from "./store";
 
 const DATA_DIR = path.join(__dirname, "..", "data");
@@ -11,7 +12,7 @@ export function loadStore(store: MemoryStore): void {
   }
   const raw = fs.readFileSync(STORE_FILE, "utf8");
   const data = JSON.parse(raw) as SerializedStore;
-  hydrate(store, data);
+  hydrateFromSerialized(store, data);
 }
 
 export function saveStore(store: MemoryStore): void {
@@ -40,9 +41,17 @@ interface SerializedStore {
   notifications: [string, unknown][];
   visitKeys: string[];
   scheduleFireKeys: string[];
+  inventory: [string, unknown][];
+  transactions: [string, unknown][];
+  orders: [string, unknown][];
+  consumeLogs: unknown[];
+  settings: [string, unknown][];
+  portraitJobs: [string, unknown][];
+  shelterListings: [string, unknown][];
+  orderKeys: string[];
 }
 
-function hydrate(store: MemoryStore, data: SerializedStore): void {
+export function hydrateFromSerialized(store: MemoryStore, data: SerializedStore): void {
   store.accounts = new Map(data.accounts as never);
   store.openIdToAccountId = new Map(data.openIdToAccountId);
   store.worlds = new Map(data.worlds as never);
@@ -60,9 +69,17 @@ function hydrate(store: MemoryStore, data: SerializedStore): void {
   store.notifications = new Map(data.notifications as never ?? []);
   store.visitKeys = new Set(data.visitKeys ?? []);
   store.scheduleFireKeys = new Set(data.scheduleFireKeys ?? []);
+  store.inventory = new Map(data.inventory as never ?? []);
+  store.transactions = new Map(data.transactions as never ?? []);
+  store.orders = new Map(data.orders as never ?? []);
+  store.consumeLogs = (data.consumeLogs ?? []) as ConsumeLog[];
+  store.settings = new Map(data.settings as never ?? []);
+  store.portraitJobs = new Map(data.portraitJobs as never ?? []);
+  store.shelterListings = new Map(data.shelterListings as never ?? []);
+  store.orderKeys = new Set(data.orderKeys ?? []);
 }
 
-function dehydrate(store: MemoryStore): SerializedStore {
+export function dehydrate(store: MemoryStore): SerializedStore {
   return {
     accounts: [...store.accounts.entries()],
     openIdToAccountId: [...store.openIdToAccountId.entries()],
@@ -81,5 +98,13 @@ function dehydrate(store: MemoryStore): SerializedStore {
     notifications: [...store.notifications.entries()],
     visitKeys: [...store.visitKeys],
     scheduleFireKeys: [...store.scheduleFireKeys],
+    inventory: [...store.inventory.entries()],
+    transactions: [...store.transactions.entries()],
+    orders: [...store.orders.entries()],
+    consumeLogs: store.consumeLogs,
+    settings: [...store.settings.entries()],
+    portraitJobs: [...store.portraitJobs.entries()],
+    shelterListings: [...store.shelterListings.entries()],
+    orderKeys: [...store.orderKeys],
   };
 }

@@ -20,6 +20,7 @@ export function createWorldForOwner(owner_id: string): World {
     weather_cache: null,
     gps_city: null,
     timezone_offset_min: 480,
+    memorial_pet_id: null,
   };
 }
 
@@ -39,6 +40,9 @@ export function patchWorldLegacy(world: World): World {
   }
   if (base.timezone_offset_min === undefined) {
     base.timezone_offset_min = 480;
+  }
+  if (base.memorial_pet_id === undefined) {
+    base.memorial_pet_id = null;
   }
   return base;
 }

@@ -1,7 +1,7 @@
 import Fastify from "fastify";
-import { patchWorldLegacy } from "@micropet/shared";
+import { patchWorldLegacy, seedDefaultShelter } from "@micropet/shared";
 import { createContext } from "./context";
-import { loadStore, saveStore } from "./persist";
+import { loadStoreAuto, saveStoreAuto } from "./persistPg";
 import { registerRoutes } from "./routes";
 import { tickSchedules } from "./routes/scheduleRoutes";
 import { tickVisits } from "./routes/socialRoutes";
@@ -12,8 +12,9 @@ const PORT = Number(process.env.PORT ?? 3780);
 async function main() {
   const app = Fastify({ logger: true });
   const store = new MemoryStore();
-  loadStore(store);
+  await loadStoreAuto(store);
   reindexWorlds(store);
+  seedShelterIfEmpty(store);
   const ctx = createContext(store);
 
   registerRoutes(app, ctx);
@@ -21,10 +22,20 @@ async function main() {
   setInterval(() => {
     tickVisits(ctx);
     tickSchedules(ctx);
-    saveStore(store);
+    void saveStoreAuto(store);
   }, 60_000);
 
   await app.listen({ port: PORT, host: "0.0.0.0" });
+}
+
+function seedShelterIfEmpty(store: MemoryStore): void {
+  if (store.shelterListings.size > 0) {
+    return;
+  }
+  for (const row of seedDefaultShelter()) {
+    store.shelterListings.set(row.listing.listing_id, row.listing);
+    store.pets.set(row.pet.pet_id, row.pet);
+  }
 }
 
 function reindexWorlds(store: MemoryStore): void {

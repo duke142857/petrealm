@@ -13,5 +13,10 @@ export function requireAccount(
     reply.code(401).send({ error: "unauthorized" });
     return null;
   }
+  const acc = ctx.store.accounts.get(account_id);
+  if (acc?.deleted_at) {
+    reply.code(403).send({ error: "account_deleted" });
+    return null;
+  }
   return account_id;
 }

@@ -184,6 +184,54 @@ function strokePet(petId) {
   });
 }
 
+function fetchShelter() {
+  return request("/api/v1/shelter/listings");
+}
+
+function adoptShelter(listingId) {
+  return request("/api/v1/shelter/adopt", {
+    method: "POST",
+    data: { listing_id: listingId },
+  });
+}
+
+function fetchSettings() {
+  return request("/api/v1/account/settings");
+}
+
+function patchSettings(partial) {
+  return request("/api/v1/account/settings", {
+    method: "PATCH",
+    data: partial,
+  });
+}
+
+function logout() {
+  return request("/api/v1/account/logout", { method: "POST", data: {} });
+}
+
+function deviceUnbind() {
+  return request("/api/v1/device/unbind", { method: "POST", data: {} });
+}
+
+function createOrder(sku, idempotencyKey) {
+  return request("/api/v1/shop/orders", {
+    method: "POST",
+    data: { sku, idempotency_key: idempotencyKey, pay_channel: "mock" },
+  });
+}
+
+function fetchInventory() {
+  return request("/api/v1/shop/inventory");
+}
+
+function renamePet(petId, name) {
+  return request("/api/v1/pet/rename", {
+    method: "POST",
+    data: { pet_id: petId, name },
+  });
+}
+
 module.exports = {
   devLogin,
   fetchWorld,
@@ -208,5 +256,14 @@ module.exports = {
   visitReturn,
   fetchActiveVisits,
   strokePet,
+  fetchShelter,
+  adoptShelter,
+  fetchSettings,
+  patchSettings,
+  logout,
+  deviceUnbind,
+  createOrder,
+  fetchInventory,
+  renamePet,
   request,
 };

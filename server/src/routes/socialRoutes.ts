@@ -14,6 +14,10 @@ import {
   visitShouldAutoReturn,
   VisitError,
   FriendshipError,
+  applyGiftTransfer,
+  resolveGameConfig,
+  patchPetLegacy,
+  TransferError,
 } from "@micropet/shared";
 import type { FastifyInstance } from "fastify";
 import { requireAccount } from "../authMiddleware";
@@ -300,6 +304,80 @@ export function registerSocialRoutes(app: FastifyInstance, ctx: AppContext) {
     );
     ctx.persist();
     return { visit: done, schema_version: SCHEMA_VERSION };
+  });
+
+  app.post<{
+    Body: { pet_id: string; friend_micropet_id: string };
+  }>("/api/v1/pet/gift-transfer", async (req, reply) => {
+    const account_id = requireAccount(ctx, req, reply);
+    if (!account_id) {
+      return;
+    }
+    const { pet_id, friend_micropet_id } = req.body ?? {};
+    let pet = ctx.store.pets.get(pet_id!);
+    if (!pet || pet.owner_id !== account_id) {
+      return reply.code(404).send({ error: "pet_not_found" });
+    }
+    pet = patchPetLegacy(pet);
+    const pack = getWorldForOwner(ctx.store, account_id)!;
+    const target_world_id = ctx.store.micropetIdToWorldId.get(
+      friend_micropet_id.trim().toUpperCase(),
+    );
+    if (!target_world_id) {
+      return reply.code(404).send({ error: "friend_not_found" });
+    }
+    const target = ctx.store.worlds.get(target_world_id)!;
+    const frId = ctx.store.friendshipPairIndex.get(
+      friendshipPairKey(pack.world_id, target_world_id),
+    );
+    const friendship = frId ? ctx.store.friendships.get(frId) : undefined;
+    if (!canVisit(friendship, pack.world_id, target_world_id)) {
+      return reply.code(403).send({ error: "friendship_required" });
+    }
+    if (target.family_pet_ids.length >= 3) {
+      return reply.code(400).send({ error: "friend_family_full" });
+    }
+    const cfg = resolveGameConfig(account_id);
+    try {
+      const transferred = applyGiftTransfer(pet, target.owner_id, cfg);
+      ctx.store.pets.set(pet_id!, transferred);
+      const world_id = pack.world_id;
+      const world = ctx.store.worlds.get(world_id)!;
+      const family = world.family_pet_ids.filter((id) => id !== pet_id);
+      const nextWorld = {
+        ...world,
+        family_pet_ids: family,
+        active_pet_id:
+          world.active_pet_id === pet_id
+            ? family[0] ?? null
+            : world.active_pet_id,
+        sync_version: world.sync_version + 1,
+        updated_at: new Date().toISOString(),
+      };
+      ctx.store.worlds.set(world_id, nextWorld);
+      const friendWorld = ctx.store.worlds.get(target_world_id)!;
+      ctx.store.worlds.set(target_world_id, {
+        ...friendWorld,
+        family_pet_ids: [...friendWorld.family_pet_ids, pet_id!].slice(0, 3),
+        host_mode: "pet_enabled" as const,
+        sync_version: friendWorld.sync_version + 1,
+        updated_at: new Date().toISOString(),
+      });
+      enqueueNotify(
+        ctx.store,
+        target.owner_id,
+        "gift_transfer",
+        "收到赠宠",
+        `${pet.name} 来到了你的小宠界`,
+      );
+      ctx.persist();
+      return { pet: transferred, schema_version: SCHEMA_VERSION };
+    } catch (e) {
+      if (e instanceof TransferError) {
+        return reply.code(400).send({ error: e.code });
+      }
+      throw e;
+    }
   });
 
   app.get("/api/v1/visit/active", async (req, reply) => {

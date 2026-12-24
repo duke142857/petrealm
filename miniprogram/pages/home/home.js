@@ -79,6 +79,14 @@ Page({
     wx.navigateTo({ url: "/pages/growth/growth" });
   },
 
+  goShelter() {
+    wx.navigateTo({ url: "/pages/shelter/shelter" });
+  },
+
+  goSettings() {
+    wx.navigateTo({ url: "/pages/settings/settings" });
+  },
+
   onFeed() {
     const pet = this.data.pet;
     if (!pet) {

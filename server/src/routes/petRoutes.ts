@@ -3,6 +3,12 @@ import {
   applyClean,
   applyFeed,
   applyMedicine,
+  breedingUnavailableReason,
+  BREEDING_ENABLED,
+  completePortraitJob,
+  lookupBlock,
+  patchPetLegacy,
+  queuePortraitJob,
   assertPetEnabled,
   attachPetToWorld,
   bindDevice,
@@ -23,6 +29,7 @@ import {
   ensureProgress,
   ymdLocal,
 } from "../progress";
+import { tryConsumeSku } from "../inventoryStore";
 function bumpWorld(ctx: AppContext, world_id: string) {
   const world = ctx.store.worlds.get(world_id);
   if (!world) {
@@ -363,14 +370,144 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
         return reply.code(404).send({ error: "pet_not_found" });
       }
       pet = simulatePet(pet, world, { ticks: 96, newDay: true });
-      pet = { ...pet, age_days: pet.age_days + 1 };
       ctx.store.pets.set(pet.pet_id, pet);
       if (pet.status === "dead") {
-        const t = createTombstone(pet, pet.pending_death_cause === "neglect" ? "neglect" : "other");
+        const cause =
+          pet.pending_death_cause === "neglect"
+            ? "neglect"
+            : pet.pending_death_cause === "natural_aging"
+              ? "natural_aging"
+              : "other";
+        const t = createTombstone(pet, cause);
         ctx.store.tombstones.set(t.tombstone_id, t);
       }
       ctx.persist();
       return { pet, schema_version: SCHEMA_VERSION };
     },
   );
+
+  app.post<{ Body: { pet_id: string; name: string } }>(
+    "/api/v1/pet/rename",
+    async (req, reply) => {
+      const account_id = requireAccount(ctx, req, reply);
+      if (!account_id) {
+        return;
+      }
+      const { pet_id, name } = req.body ?? {};
+      if (!pet_id || !name?.trim()) {
+        return reply.code(400).send({ error: "invalid_body" });
+      }
+      let pet = ctx.store.pets.get(pet_id);
+      if (!pet || pet.owner_id !== account_id) {
+        return reply.code(404).send({ error: "pet_not_found" });
+      }
+      pet = patchPetLegacy({ ...pet, name: name.trim() });
+      ctx.store.pets.set(pet_id, pet);
+      ctx.persist();
+      return { pet, schema_version: SCHEMA_VERSION };
+    },
+  );
+
+  app.post<{
+    Body: {
+      pet_id: string;
+      block_uid: string;
+      event_id: string;
+    };
+  }>("/api/v1/pet/nfc-feed", async (req, reply) => {
+    const account_id = requireAccount(ctx, req, reply);
+    if (!account_id) {
+      return;
+    }
+    const { pet_id, block_uid, event_id } = req.body ?? {};
+    const block = lookupBlock(block_uid ?? "");
+    if (!block) {
+      return reply.code(400).send({ error: "unknown_block" });
+    }
+    const world_id = ctx.store.ownerToWorldId.get(account_id)!;
+    const world = ctx.store.worlds.get(world_id)!;
+    try {
+      assertPetEnabled(world.host_mode);
+    } catch (e) {
+      if (e instanceof PetGameplayLockedError) {
+        return reply.code(403).send({ error: "bare_host_no_feed" });
+      }
+      throw e;
+    }
+    if (ctx.store.feedEvents.has(event_id!)) {
+      return { pet: ctx.store.pets.get(pet_id!), duplicate: true, schema_version: SCHEMA_VERSION };
+    }
+    let pet = ctx.store.pets.get(pet_id!);
+    if (!pet || pet.owner_id !== account_id) {
+      return reply.code(404).send({ error: "pet_not_found" });
+    }
+    if (block.item_sku !== "medicine_pack") {
+      tryConsumeSku(ctx.store, account_id, block.item_sku, 1);
+    }
+    let fed = applyFeed(pet, "nfc_block");
+    if (block.feed_bonus > 0) {
+      fed = {
+        ...fed,
+        pet: {
+          ...fed.pet,
+          hunger: Math.min(100, fed.pet.hunger + block.feed_bonus),
+          mood: Math.min(100, fed.pet.mood + 2),
+        },
+      };
+    }
+    pet = simulatePet(fed.pet, world, { afterFeed: true });
+    ctx.store.pets.set(pet_id!, pet);
+    ctx.store.feedEvents.add(event_id!);
+    ctx.store.consumeLogs.push({
+      log_id: `log_${event_id}`,
+      pet_id: pet.pet_id,
+      action: "feed",
+      item_sku: block.item_sku,
+      qty: 1,
+      source: "block",
+      ts: new Date().toISOString(),
+    });
+    ctx.persist();
+    return { pet, block, schema_version: SCHEMA_VERSION };
+  });
+
+  app.post<{ Body: { pet_id: string; image_url?: string } }>(
+    "/api/v1/pet/portrait",
+    async (req, reply) => {
+      const account_id = requireAccount(ctx, req, reply);
+      if (!account_id) {
+        return;
+      }
+      const pet_id = req.body?.pet_id;
+      const pet = ctx.store.pets.get(pet_id!);
+      if (!pet || pet.owner_id !== account_id) {
+        return reply.code(404).send({ error: "pet_not_found" });
+      }
+      let job = queuePortraitJob({
+        pet_id: pet.pet_id,
+        owner_id: account_id,
+        source_image_url: req.body?.image_url ?? null,
+      });
+      job = completePortraitJob(job);
+      ctx.store.portraitJobs.set(job.job_id, job);
+      const next = patchPetLegacy({
+        ...pet,
+        portrait_url: job.result_url,
+      });
+      ctx.store.pets.set(pet_id!, next);
+      ctx.persist();
+      return { job, pet: next, schema_version: SCHEMA_VERSION };
+    },
+  );
+
+  app.get("/api/v1/pet/breeding/status", async (_req, reply) => {
+    if (BREEDING_ENABLED) {
+      return reply.code(501).send({ error: "not_implemented" });
+    }
+    return {
+      enabled: false,
+      reason: breedingUnavailableReason(),
+      schema_version: SCHEMA_VERSION,
+    };
+  });
 }

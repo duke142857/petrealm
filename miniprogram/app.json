@@ -6,7 +6,9 @@
     "pages/bind/bind",
     "pages/adopt/adopt",
     "pages/social/social",
-    "pages/growth/growth"
+    "pages/growth/growth",
+    "pages/shelter/shelter",
+    "pages/settings/settings"
   ],
   "window": {
     "navigationBarTitleText": "微宠",

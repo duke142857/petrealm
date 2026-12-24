@@ -1,11 +1,18 @@
 import type {
   Account,
+  AccountSettings,
+  ConsumeLog,
   FeedSchedule,
   Friendship,
+  InventoryItem,
   NotifyMessage,
   Pet,
   PlayerProgress,
+  PortraitJob,
+  ShelterListing,
+  ShopOrder,
   Tombstone,
+  Transaction,
   Visit,
   World,
 } from "@micropet/shared";
@@ -51,4 +58,20 @@ export class MemoryStore {
   visitKeys = new Set<string>();
 
   scheduleFireKeys = new Set<string>();
+
+  inventory = new Map<string, InventoryItem>();
+
+  transactions = new Map<string, Transaction>();
+
+  orders = new Map<string, ShopOrder>();
+
+  consumeLogs: ConsumeLog[] = [];
+
+  settings = new Map<string, AccountSettings>();
+
+  portraitJobs = new Map<string, PortraitJob>();
+
+  shelterListings = new Map<string, ShelterListing>();
+
+  orderKeys = new Set<string>();
 }

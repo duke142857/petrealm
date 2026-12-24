@@ -1,0 +1,9 @@
+<view class="wrap">
+  <block wx:for="{{listings}}" wx:key="listing_id">
+    <view class="card">
+      <text class="name">{{item.display_name}}</text>
+      <text class="sub">{{item.species}} · {{item.breed}}</text>
+      <button size="mini" bindtap="onAdopt" data-id="{{item.listing_id}}">认领回家</button>
+    </view>
+  </block>
+</view>

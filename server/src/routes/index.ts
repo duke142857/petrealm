@@ -9,12 +9,34 @@ import { registerShopRoutes } from "./shopRoutes";
 import { registerSocialRoutes } from "./socialRoutes";
 import { registerEngagementRoutes } from "./engagementRoutes";
 import { registerScheduleRoutes } from "./scheduleRoutes";
+import { registerAccountRoutes } from "./accountRoutes";
+import { registerConfigRoutes } from "./configRoutes";
+import { registerShelterRoutes } from "./shelterRoutes";
+import { codeToOpenId } from "../wechat";
 
 export function registerRoutes(app: FastifyInstance, ctx: AppContext) {
   app.get("/health", async () => ({
     ok: true,
     schema_version: SCHEMA_VERSION,
   }));
+
+  app.post<{ Body: { code: string } }>(
+    "/api/v1/auth/wechat-login",
+    async (req, reply) => {
+      const code = req.body?.code?.trim();
+      if (!code) {
+        return reply.code(400).send({ error: "code_required" });
+      }
+      try {
+        const open_id = await codeToOpenId(code);
+        const token = devLogin(ctx.store, open_id);
+        ctx.persist();
+        return { token, schema_version: SCHEMA_VERSION };
+      } catch {
+        return reply.code(502).send({ error: "wechat_login_failed" });
+      }
+    },
+  );
 
   app.post<{ Body: { open_id: string } }>(
     "/api/v1/auth/dev-login",
@@ -36,4 +58,7 @@ export function registerRoutes(app: FastifyInstance, ctx: AppContext) {
   registerSocialRoutes(app, ctx);
   registerEngagementRoutes(app, ctx);
   registerScheduleRoutes(app, ctx);
+  registerAccountRoutes(app, ctx);
+  registerConfigRoutes(app, ctx);
+  registerShelterRoutes(app, ctx);
 }

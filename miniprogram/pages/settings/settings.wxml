@@ -1,0 +1,16 @@
+<view class="wrap">
+  <view class="row">
+    <text>推送提醒</text>
+    <switch checked="{{settings.push_enabled}}" bindchange="onPush" />
+  </view>
+  <view class="row">
+    <text>夜间静音</text>
+    <switch checked="{{settings.sound_muted_night}}" bindchange="onNight" />
+  </view>
+  <view class="row">
+    <text>纪念模式</text>
+    <switch checked="{{settings.memorial_mode_enabled}}" bindchange="onMemorial" />
+  </view>
+  <button class="btn" bindtap="onUnbind">解绑设备</button>
+  <button class="btn ghost" bindtap="onLogout">退出登录</button>
+</view>

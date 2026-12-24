@@ -85,6 +85,11 @@ export interface Pet {
   birthday_mmdd: string;
   created_at: string;
   died_at?: string;
+  transfer_count: number;
+  cooldown_until: string | null;
+  lifespan_cap_days: number;
+  care_score: number;
+  portrait_url: string | null;
   flags: PetFlags;
 }
 
@@ -97,6 +102,8 @@ export interface Tombstone {
   cognition_peak: number;
   cause_of_death: DeathCause;
   portrait_source: "default" | "uploaded";
+  portrait_snapshot: string | null;
+  memorial_eligible: boolean;
   created_at: string;
 }
 
@@ -119,6 +126,7 @@ export interface World {
   weather_cache: WeatherCache | null;
   gps_city: string | null;
   timezone_offset_min: number;
+  memorial_pet_id: string | null;
 }
 
 export interface WeatherCache {
@@ -221,4 +229,124 @@ export interface Account {
   account_id: string;
   open_id: string;
   created_at: string;
+  deleted_at: string | null;
+}
+
+export type InventoryItemType =
+  | "food"
+  | "medicine"
+  | "nutrition"
+  | "training_snack"
+  | "prop_block"
+  | "outfit"
+  | "scene"
+  | "base_shell"
+  | "litter";
+
+export interface InventoryItem {
+  inventory_id: string;
+  owner_id: string;
+  item_type: InventoryItemType;
+  item_sku: string;
+  quantity: number;
+  acquired_at: string;
+  expires_at: string | null;
+}
+
+export type TransactionType =
+  | "topup"
+  | "purchase"
+  | "transfer"
+  | "commission"
+  | "refund";
+
+export type TransactionStatus =
+  | "pending"
+  | "paid"
+  | "delivered"
+  | "settled"
+  | "refunded"
+  | "failed";
+
+export interface Transaction {
+  txn_id: string;
+  owner_id: string;
+  type: TransactionType;
+  ref_id: string;
+  amount_cents: number;
+  currency: string;
+  commission_rate: number;
+  commission_amount: number;
+  status: TransactionStatus;
+  idempotency_key: string;
+  created_at: string;
+  settled_at: string | null;
+}
+
+export interface ShopOrder {
+  order_id: string;
+  owner_id: string;
+  sku: string;
+  amount_cents: number;
+  status: "pending" | "paid" | "delivered" | "failed";
+  idempotency_key: string;
+  wechat_prepay_id: string | null;
+  created_at: string;
+  paid_at: string | null;
+}
+
+export interface ConsumeLog {
+  log_id: string;
+  pet_id: string;
+  action: "feed" | "medicine" | "train";
+  item_sku: string;
+  qty: number;
+  source: "block" | "app" | "schedule";
+  ts: string;
+}
+
+export interface AccountSettings {
+  owner_id: string;
+  push_enabled: boolean;
+  sound_muted_night: boolean;
+  privacy_portrait_days: number;
+  memorial_mode_enabled: boolean;
+}
+
+export interface RemoteGameConfig {
+  etag: string;
+  life_scale: number;
+  visit_default_min: number;
+  transfer_max: number;
+  commission_rate: number;
+  cooldown_days_after_transfer: number;
+  severe_neglect_death_days: number;
+  hunger_sick_hours: number;
+}
+
+export interface PortraitJob {
+  job_id: string;
+  pet_id: string;
+  owner_id: string;
+  status: "queued" | "done" | "failed";
+  source_image_url: string | null;
+  result_url: string | null;
+  created_at: string;
+}
+
+export interface ShelterListing {
+  listing_id: string;
+  pet_id: string;
+  species: Species;
+  breed: string;
+  display_name: string;
+  campaign_ref: string;
+  listed_at: string;
+}
+
+export interface NfcBlockDef {
+  block_uid: string;
+  item_sku: string;
+  feed_bonus: number;
+  label: string;
 }

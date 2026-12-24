@@ -1,5 +1,5 @@
 import type { MemoryStore } from "./store";
-import { saveStore } from "./persist";
+import { saveStoreAuto } from "./persistPg";
 
 export interface AppContext {
   store: MemoryStore;
@@ -9,6 +9,8 @@ export interface AppContext {
 export function createContext(store: MemoryStore): AppContext {
   return {
     store,
-    persist: () => saveStore(store),
+    persist: () => {
+      void saveStoreAuto(store);
+    },
   };
 }

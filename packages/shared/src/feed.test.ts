@@ -37,6 +37,11 @@ const base: Pet = {
   owner_id: "acc_1",
   birthday_mmdd: "01-01",
   created_at: new Date().toISOString(),
+  transfer_count: 0,
+  cooldown_until: null,
+  lifespan_cap_days: 420,
+  care_score: 70,
+  portrait_url: null,
   flags: {},
 };
 

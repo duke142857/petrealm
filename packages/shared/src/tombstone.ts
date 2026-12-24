@@ -10,7 +10,9 @@ export function createTombstone(pet: Pet, cause: DeathCause): Tombstone {
     feed_count: pet.feed_count,
     cognition_peak: pet.cognition_peak,
     cause_of_death: cause,
-    portrait_source: "default",
+    portrait_source: pet.portrait_url ? "uploaded" : "default",
+    portrait_snapshot: pet.portrait_url,
+    memorial_eligible: cause === "natural_aging",
     created_at: new Date().toISOString(),
   };
 }

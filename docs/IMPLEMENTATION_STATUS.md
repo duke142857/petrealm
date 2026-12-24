@@ -1,35 +1,48 @@
-# PRD 实现对照 (微宠 V3.3.7)
+# PRD 代码实现对照 (微宠 V3.3.7)
 
-真源: 仓库外 `../微宠 · 小宠界 产品需求文档（PRD）.md`
+真源: `../微宠 · 小宠界 产品需求文档（PRD）.md`
 
-## 已落地 (本仓库可运行)
+## 已在仓库实现的代码面
 
-| 域 | 章节 | 代码 | 说明 |
-|----|------|------|------|
-| 数据模型 | 4.x | `packages/shared/src/schema.ts` | Pet/World/Visit/Friendship/Progress |
-| 生病/仿真 | 5.1 | `sickness.ts` `simulate.ts` | 主路径 + 日推进 |
-| 喂食饮水 | 5.11–5.13 | `feed.ts` | 含 schedule 源 |
-| 卫生遛弯 | 5.21/5.15 | `clean.ts` `hygiene.ts` | API 简化遛弯 |
-| 死亡墓碑 | 5.5 | `tombstone.ts` | neglect 链 |
-| 天气体感 | 5.4 | `weatherFeel.ts` | mock 城市天气 |
-| 主机 SKU | 5.19–5.20 | `world.ts` | bare_host / pet_enabled |
-| 设备同步 | 6.5 | `mergeSync.ts` `deviceRoutes.ts` | 心跳 + desired 含作息/节日 |
-| 口令 | 5.3 | `commands.ts` | come/sit 等 |
-| **好友串门** | 5.6 A-07 | `friendship.ts` `visit.ts` `socialRoutes.ts` | 云端状态机 + 超时回家 |
-| **分享/作息/节日** | 5.24–5.26 | `shareCard.ts` `rhythm.ts` `celebration.ts` | 小程序晒一下文案 + 设备 desired |
-| **图鉴成就** | 5.27 | `achievements.ts` | 照料徽章轻量 |
-| **首周任务** | 5.28 | `onboarding.ts` `engagementRoutes.ts` | D1–D7 领奖 |
-| **定时喂** | 5.13 | `schedules.ts` `scheduleRoutes.ts` | 分钟 tick |
-| **推送占位** | A-06 | `notify.ts` | 站内通知队列 |
-| 商城 | 10.x | `shopRoutes.ts` | 模拟支付 |
-| 固件模拟 | 6.x | `firmware/device-simulator` | 轮询 desired |
+| 域 | PRD | 实现 |
+|----|-----|------|
+| 4.x 模型 | Pet/World/Visit/Friend/Inventory/Order/Settings | `packages/shared/src/schema.ts` |
+| 5.1 生病仿真 | tick + 日批 | `sickness.ts` `simulate.ts` |
+| 5.18 衰老 | life_scale、`real_age`、自然终老 | `aging.ts` `gameConfig.ts` |
+| 5.5 墓碑 | neglect / natural_aging | `tombstone.ts` + 纪念 `world/memorial` |
+| 5.6 串门 | 云端状态机 | `visit.ts` `socialRoutes.ts` |
+| A-08 好友赠送 | transfer_count、cooldown | `transfer.ts` `gift-transfer` API |
+| 5.19 S0 | 架认领 | `shelter.ts` `shelterRoutes.ts` |
+| 5.12 NFC | block_uid 表 + 喂粮 | `nfc.ts` `pet/nfc-feed` |
+| 5.8 配置 | 灰度 life_scale | `GET /api/v1/config` |
+| 5.24–5.28 | 分享/作息/节日/成就/首周 | 已有 engagement 域 |
+| 10.x 商城 | SKU、下单、库存、mock/微信预下单桩 | `shopCatalog.ts` `shopRoutes.ts` |
+| 画像 | 异步任务桩 + 默认 CDN | `portrait.ts` |
+| 微信登录 | code2Session（无密钥则 dev 回退） | `wechat.ts` `auth/wechat-login` |
+| A-10 设置 | 推送/静音/纪念开关、解绑、注销 | `accountRoutes.ts` |
+| 6.5 设备 | 心跳、desired、作息/节日下发 | `deviceRoutes.ts` |
+| 持久化 | JSON 默认；`DATABASE_URL` → Postgres 快照 | `persist.ts` `persistPg.ts` `docker-compose.yml` |
 
-## 仍未 PRD 完备 (需后续里程碑)
+## 故意保留为非代码或 P3（需硬件/外部账号/立项）
 
-- 微信正式 `code2Session`、商户支付、订阅消息真推送
-- Postgres/Redis 生产拓扑、配置中心 5.8 灰度
-- 合育 5.17、水族 5.22、PIR/BLE、ESP32 量产固件
-- 画像 AI、公开买卖、纪念模式 P2、附录 B 全量回归用例
-- 真 Canvas 分享海报、农历节日配置后台
+| 项 | 说明 |
+|----|------|
+| 5.17 合育全规则 | `BREEDING_ENABLED=false`，API 返回阶段说明 |
+| 5.22 水族 | 无子 PRD 实现 |
+| ESP32 量产固件 | 仅 `firmware/device-simulator` |
+| 微信商户真实扣款 | `wechatPrepayStub` + `orders/confirm` 桩 |
+| 订阅消息推送 | 站内 `notify` 队列，非微信模板消息 |
+| 真 Canvas 海报 | 小程序复制文案，未画 Canvas |
+| 附录 B 全用例自动化 | 仅 `feed.test.js`，未建 E2E 套件 |
+| 公开买卖 P3 | 无 marketplace 路由 |
 
-本表随提交更新；**Must 以外以附录 B 逐步补齐**。
+## 本地命令
+
+```bash
+npm install
+npm run build:shared
+npm run dev:server
+# 可选: docker compose up -d && DATABASE_URL=postgres://micropet:micropet@127.0.0.1:5432/micropet npm run dev:server
+```
+
+本表表示 **仓库内可维护的代码边界**；运营与合规流程仍以 PRD 正文为准。

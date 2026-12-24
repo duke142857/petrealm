@@ -9,6 +9,7 @@ export function devLogin(store: MemoryStore, open_id: string): string {
       account_id,
       open_id,
       created_at: new Date().toISOString(),
+      deleted_at: null,
     };
     store.accounts.set(account_id, account);
     store.openIdToAccountId.set(open_id, account_id);

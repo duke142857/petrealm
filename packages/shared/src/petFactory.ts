@@ -1,3 +1,4 @@
+import { defaultLifespanCap } from "./aging";
 import { CAT_LITTER_STARTER } from "./constants";
 import type { Pet, Species } from "./schema";
 
@@ -45,6 +46,11 @@ export function createPetFromB1(input: CreatePetInput): Pet {
     owner_id: input.owner_id,
     birthday_mmdd,
     created_at: now,
+    transfer_count: 0,
+    cooldown_until: null,
+    lifespan_cap_days: defaultLifespanCap(input.species, input.breed),
+    care_score: 72,
+    portrait_url: null,
     flags: {},
   };
 
