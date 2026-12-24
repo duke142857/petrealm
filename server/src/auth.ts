@@ -1,4 +1,4 @@
-import { createPlayerProgress, createWorldForOwner } from "@fangcun/shared";
+import { createPlayerProgress, createWorldForOwner } from "@petrealm/shared";
 import type { MemoryStore } from "./store";
 
 export function devLogin(store: MemoryStore, open_id: string): string {

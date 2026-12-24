@@ -1,5 +1,5 @@
 import Fastify from "fastify";
-import { patchWorldLegacy, seedDefaultShelter } from "@fangcun/shared";
+import { patchWorldLegacy, seedDefaultShelter } from "@petrealm/shared";
 import { createContext } from "./context";
 import { closePool, databaseUrl } from "./db/pool";
 import { loadStoreAuto, saveStoreAuto } from "./persistPg";

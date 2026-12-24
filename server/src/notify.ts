@@ -1,4 +1,4 @@
-import type { NotifyMessage } from "@fangcun/shared";
+import type { NotifyMessage } from "@petrealm/shared";
 import type { MemoryStore } from "./store";
 
 export function enqueueNotify(

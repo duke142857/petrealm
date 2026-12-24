@@ -18,7 +18,7 @@ import {
   resolveGameConfig,
   patchPetLegacy,
   TransferError,
-} from "@fangcun/shared";
+} from "@petrealm/shared";
 import type { FastifyInstance } from "fastify";
 import { requireAccount } from "../authMiddleware";
 import type { AppContext } from "../context";

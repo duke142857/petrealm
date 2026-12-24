@@ -1,4 +1,4 @@
-import { NFC_BLOCKS, resolveGameConfig, SCHEMA_VERSION } from "@fangcun/shared";
+import { NFC_BLOCKS, resolveGameConfig, SCHEMA_VERSION } from "@petrealm/shared";
 import type { FastifyInstance } from "fastify";
 import { requireAccount } from "../authMiddleware";
 import type { AppContext } from "../context";

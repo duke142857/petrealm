@@ -2,7 +2,7 @@ import {
   createPlayerProgress,
   recomputeAchievements,
   recordFeedDay,
-} from "@fangcun/shared";
+} from "@petrealm/shared";
 import type { MemoryStore } from "./store";
 
 export function ensureProgress(store: MemoryStore, owner_id: string) {

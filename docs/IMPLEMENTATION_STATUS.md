@@ -1,6 +1,6 @@
-# PRD 代码实现对照 (宠·境 V3.4.6)
+# PRD 代码实现对照 (宠·境 V3.4.7)
 
-真源: [PRD.md](./PRD.md) **V3.4.6**（**Pet · Realm** / **Fangcun** / `realm_id`）
+真源: [PRD.md](./PRD.md) **V3.4.7**（**Pet · Realm** / **petrealm** / `realm_id`）
 
 ## 已在仓库实现的代码面
 
@@ -45,7 +45,7 @@
 npm install
 npm run build:shared
 npm run dev:server
-# 可选: docker compose up -d && DATABASE_URL=postgres://fangcun:fangcun@127.0.0.1:5432/fangcun npm run dev:server
+# 可选: docker compose up -d && DATABASE_URL=postgres://petrealm:petrealm@127.0.0.1:5432/petrealm npm run dev:server
 ```
 
 本表表示 **仓库内可维护的代码边界**；运营与合规流程仍以 PRD 正文为准。

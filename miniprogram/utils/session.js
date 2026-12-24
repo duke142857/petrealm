@@ -1,4 +1,4 @@
-const TOKEN_KEY = "fangcun_token";
+const TOKEN_KEY = "petrealm_token";
 
 function getToken() {
   return wx.getStorageSync(TOKEN_KEY) || "";

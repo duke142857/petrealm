@@ -1,4 +1,4 @@
--- 宠·境 (Fangcun) 业务表：按实体分 namespace，每行一条记录（data 为 JSONB 文档）
+-- 宠·境 (PetRealm) 业务表：按实体分 namespace，每行一条记录（data 为 JSONB 文档）
 CREATE TABLE IF NOT EXISTS kv_json (
   namespace TEXT NOT NULL,
   id TEXT NOT NULL,

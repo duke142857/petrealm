@@ -1,5 +1,5 @@
 {
-  "name": "@fangcun/server",
+  "name": "@petrealm/server",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -9,7 +9,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@fangcun/shared": "0.1.0",
+    "@petrealm/shared": "0.1.0",
     "fastify": "^5.2.0",
     "pg": "^8.13.1"
   },

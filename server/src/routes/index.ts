@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { devLogin } from "../auth";
 import type { AppContext } from "../context";
-import { SCHEMA_VERSION } from "@fangcun/shared";
+import { SCHEMA_VERSION } from "@petrealm/shared";
 import { registerPetRoutes } from "./petRoutes";
 import { registerWorldRoutes } from "./worldRoutes";
 import { registerDeviceRoutes } from "./deviceRoutes";

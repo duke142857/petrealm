@@ -1,4 +1,4 @@
-import { patchWorldLegacy } from "@fangcun/shared";
+import { patchWorldLegacy } from "@petrealm/shared";
 import type { MemoryStore } from "./store";
 
 export function getWorldForOwner(store: MemoryStore, account_id: string) {

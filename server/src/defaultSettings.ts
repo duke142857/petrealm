@@ -1,4 +1,4 @@
-import type { AccountSettings } from "@fangcun/shared";
+import type { AccountSettings } from "@petrealm/shared";
 
 export function defaultSettings(owner_id: string): AccountSettings {
   return {

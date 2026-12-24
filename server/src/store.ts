@@ -15,7 +15,7 @@ import type {
   Transaction,
   Visit,
   World,
-} from "@fangcun/shared";
+} from "@petrealm/shared";
 
 export interface Session {
   token: string;

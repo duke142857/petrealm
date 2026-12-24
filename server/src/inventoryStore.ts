@@ -1,5 +1,5 @@
-import { addInventory, consumeInventory } from "@fangcun/shared";
-import type { InventoryItemType } from "@fangcun/shared";
+import { addInventory, consumeInventory } from "@petrealm/shared";
+import type { InventoryItemType } from "@petrealm/shared";
 import type { MemoryStore } from "./store";
 
 export function listInventory(store: MemoryStore, owner_id: string) {

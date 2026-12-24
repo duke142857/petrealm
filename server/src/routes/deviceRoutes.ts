@@ -7,10 +7,10 @@ import {
   SCHEMA_VERSION,
   writeMotionAccum,
   type MotionSample,
-} from "@fangcun/shared";
+} from "@petrealm/shared";
 import type { FastifyInstance } from "fastify";
 import type { AppContext } from "../context";
-import type { Pet } from "@fangcun/shared";
+import type { Pet } from "@petrealm/shared";
 import { markDeviceOnline } from "../worldHelpers";
 
 export function registerDeviceRoutes(app: FastifyInstance, ctx: AppContext) {

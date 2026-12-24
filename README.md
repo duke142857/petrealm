@@ -1,14 +1,14 @@
 # 宠·境
 
 **宠** 与 **境** 同等重要：透明方块里既有生命，也有可居住的小世界。  
-英文 **Pet · Realm**（方寸主张 **Square-Inch** 走副标，见 PRD §2.0.3）· 工程 **Fangcun**  
+英文 **Pet · Realm**（方寸 **Square-Inch** 仅副标）· 工程 **petrealm** / `@petrealm/*`  
 全栈：微信小程序 + HTTP API + 共享领域层 + 设备模拟器（Git 目录名可仍为 `micropet`）
 
 **主张：** 方寸之间，各有一界 · **Slogan：** 一宠一界
 
 **版权：** 广州盛益昌科技有限公司，专有软件。详见 [LICENSE](./LICENSE)。
 
-产品真源 [docs/PRD.md](./docs/PRD.md)（**V3.4.6** · §2.0 中英文名）· 实现对照 [docs/IMPLEMENTATION_STATUS.md](./docs/IMPLEMENTATION_STATUS.md) · 上架价格 [docs/PRICE_LIST.md](./docs/PRICE_LIST.md) · 硬件采购 [docs/HARDWARE_BOM_DEV.md](./docs/HARDWARE_BOM_DEV.md)
+产品真源 [docs/PRD.md](./docs/PRD.md)（**V3.4.7**）· 实现对照 [docs/IMPLEMENTATION_STATUS.md](./docs/IMPLEMENTATION_STATUS.md) · 上架价格 [docs/PRICE_LIST.md](./docs/PRICE_LIST.md) · 硬件采购 [docs/HARDWARE_BOM_DEV.md](./docs/HARDWARE_BOM_DEV.md)
 
 ## 目录
 
@@ -30,7 +30,7 @@ npm run dev
 
 `npm run dev` 会启动 Docker 里的 **Postgres 16**，再启动 API。默认连接：
 
-`postgres://fangcun:fangcun@127.0.0.1:5432/fangcun`（可用 `.env` 的 `DATABASE_URL` 覆盖；旧库 `micropet` 需重建或手动迁库）
+`postgres://petrealm:petrealm@127.0.0.1:5432/petrealm`（可用 `.env` 覆盖；从旧库名需重建容器卷或手动迁库）
 
 **数据只落 Postgres**（`kv_json` / 索引表 / 幂等集合表），不再使用 `server/data/store.json`。若存在旧 JSON，**首次启动会自动迁入**并重命名为 `store.json.migrated`。
 

@@ -7,7 +7,7 @@ let pool: pg.Pool | null = null;
 export function databaseUrl(): string {
   const url =
     process.env.DATABASE_URL ??
-    "postgres://fangcun:fangcun@127.0.0.1:5432/fangcun";
+    "postgres://petrealm:petrealm@127.0.0.1:5432/petrealm";
   return url;
 }
 

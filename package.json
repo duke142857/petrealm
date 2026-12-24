@@ -1,15 +1,15 @@
 {
-  "name": "fangcun",
+  "name": "petrealm",
   "private": true,
   "workspaces": [
     "packages/*",
     "server"
   ],
   "scripts": {
-    "build:shared": "npm run build -w @fangcun/shared",
+    "build:shared": "npm run build -w @petrealm/shared",
     "db:up": "docker compose up -d postgres",
-    "dev:server": "npm run dev -w @fangcun/server",
+    "dev:server": "npm run dev -w @petrealm/server",
     "dev": "npm run db:up && npm run dev:server",
-    "typecheck": "npm run build:shared && npm run typecheck -w @fangcun/server"
+    "typecheck": "npm run build:shared && npm run typecheck -w @petrealm/server"
   }
 }

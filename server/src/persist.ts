@@ -1,4 +1,4 @@
-import type { ConsumeLog } from "@fangcun/shared";
+import type { ConsumeLog } from "@petrealm/shared";
 import type { MemoryStore } from "./store";
 
 /** 仅用于旧版 store.json 一次性迁入 Postgres，运行期不再写本地 JSON */
