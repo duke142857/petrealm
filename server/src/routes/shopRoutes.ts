@@ -1,18 +1,19 @@
 import {
   SCHEMA_VERSION,
-  shopListedFoodSkus,
+  shopFoodRows,
+  shopGeneralSkus,
   foodSummaryZh,
 } from "@petrealm/shared";
 import type { FastifyInstance } from "fastify";
 import { requireAccount } from "../authMiddleware";
 import type { AppContext } from "../context";
 import { grantSku, listInventory } from "../inventoryStore";
-import { CATALOG, findSku } from "../shopCatalog";
+import { findSku } from "../shopCatalog";
 import { extraListedPartnerFoods } from "../foodPartners";
 import { wechatPrepayStub } from "../wechat";
 
 function deliverOrder(ctx: AppContext, owner_id: string, sku: string): void {
-  const cat = findSku(sku);
+  const cat = findSku(sku, ctx.store.platformConfig);
   if (!cat || cat.deliver_qty <= 0) {
     return;
   }
@@ -28,7 +29,8 @@ function deliverOrder(ctx: AppContext, owner_id: string, sku: string): void {
 export function registerShopRoutes(app: FastifyInstance, ctx: AppContext) {
   app.get("/api/v1/shop/skus", async () => {
     const extra = extraListedPartnerFoods();
-    const food_shelf = shopListedFoodSkus(extra).map((f) => ({
+    const cfg = ctx.store.platformConfig;
+    const food_shelf = shopFoodRows(cfg, extra).map((f) => ({
       sku: f.sku,
       brand_zh: f.brand_zh,
       product_zh: f.product_zh,
@@ -41,11 +43,15 @@ export function registerShopRoutes(app: FastifyInstance, ctx: AppContext) {
       benefit_zh: foodSummaryZh(f),
       species: f.species,
     }));
+    const skus = shopGeneralSkus(cfg).map((s) => ({
+      ...s,
+      price_yuan: (s.price_cents / 100).toFixed(2),
+    }));
     return {
-      skus: CATALOG,
+      skus,
       food_shelf,
       partner_listing_note:
-        extra.length > 0
+        cfg.partner_food_listed.length > 0 || extra.length > 0
           ? "合作品牌已上架"
           : "未合作品牌暂不在货架；家园喂食为宠·境主粮（仅饱腹）",
       schema_version: SCHEMA_VERSION,
@@ -80,7 +86,7 @@ export function registerShopRoutes(app: FastifyInstance, ctx: AppContext) {
       );
       return { order, duplicate: true, schema_version: SCHEMA_VERSION };
     }
-    const cat = findSku(sku);
+    const cat = findSku(sku, ctx.store.platformConfig);
     if (!cat) {
       return reply.code(404).send({ error: "sku_not_found" });
     }
@@ -152,7 +158,7 @@ export function registerShopRoutes(app: FastifyInstance, ctx: AppContext) {
         return reply.code(400).send({ error: "sku_required" });
       }
       const key = `mock_${sku}_${Date.now()}`;
-      const cat = findSku(sku);
+      const cat = findSku(sku, ctx.store.platformConfig);
       if (!cat) {
         return reply.code(404).send({ error: "sku_not_found" });
       }

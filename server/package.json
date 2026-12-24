@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "start": "node dist/index.js",
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && cp -r src/admin dist/admin",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {

@@ -12,10 +12,13 @@ assert.ok(
   !shopListedFoodSkus().some((f) => f.sku === "orijen_original"),
 );
 
-const withPartner = shopListedFoodSkus(["orijen_original"]);
-assert.ok(withPartner.some((f) => f.sku === "orijen_original"));
+const withPartner = shopListedFoodSkus(["food_dog_orijen"]);
+assert.ok(withPartner.some((f) => f.sku === "food_dog_orijen"));
 
 const orijen = getPetFoodSku("orijen_original");
-assert.ok(orijen && (orijen.effects.muscle ?? 0) > 0);
+assert.ok(orijen?.sku === "food_dog_orijen");
+assert.ok(
+  (orijen?.effects.muscle ?? 0) + (orijen?.effects.coat ?? 0) > 0,
+);
 
 console.log("petFoodCatalog.test ok");

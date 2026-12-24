@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>宠·境 运营后台</title>
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body>
+  <div id="login" class="panel">
+    <h1>宠·境 · 方寸运营台</h1>
+    <p class="sub">境 · 合作品牌 · 商城 SKU · RBAC · 审计</p>
+    <input id="username" placeholder="账号（可选，留空用超管密钥）" autocomplete="username" />
+    <input id="secret" type="password" placeholder="密码 / ADMIN_SECRET" autocomplete="current-password" />
+    <button id="btnLogin">登录</button>
+    <p class="hint">超管：仅填 ADMIN_SECRET · 子账号：账号+密码见 docs/ADMIN.md</p>
+  </div>
+
+  <div id="app" class="hidden">
+    <header>
+      <div>
+        <strong>Pet · Square-Inch Admin</strong>
+        <span id="actorBadge" class="badge"></span>
+      </div>
+      <button id="btnLogout" class="ghost">退出</button>
+    </header>
+
+    <nav class="tabs">
+      <button data-tab="overview" class="tab active">概览</button>
+      <button data-tab="partners" class="tab">合作品牌</button>
+      <button data-tab="catalog" class="tab">商城 SKU</button>
+      <button data-tab="worlds" class="tab">方寸境</button>
+      <button data-tab="grant" class="tab">发放物品</button>
+      <button data-tab="audit" class="tab">审计</button>
+      <button data-tab="users" class="tab">账号 RBAC</button>
+    </nav>
+
+    <section id="tab-overview" class="panel tab-pane">
+      <h2>概览</h2>
+      <div id="stats" class="stats"></div>
+      <h3>货架预览</h3>
+      <ul id="shopPreview" class="compact-list"></ul>
+    </section>
+
+    <section id="tab-partners" class="panel tab-pane hidden">
+      <h2>合作品牌粮</h2>
+      <p class="sub">未勾选不在小程序展示；可与 FOOD_PARTNERS_LISTED 环境变量并集。</p>
+      <div class="filter-row">
+        <label><input type="radio" name="speciesFilter" value="all" checked /> 全部</label>
+        <label><input type="radio" name="speciesFilter" value="dog" /> 犬粮</label>
+        <label><input type="radio" name="speciesFilter" value="cat" /> 猫粮</label>
+      </div>
+      <div id="partnerFoods" class="partner-grid"></div>
+      <button id="btnSavePartners">保存合作上架</button>
+    </section>
+
+    <section id="tab-catalog" class="panel tab-pane hidden">
+      <h2>硬件 · 虚拟物 · 品牌粮调价</h2>
+      <p class="sub">改价 / 隐藏 / 备注一次性写入 sku_overrides，并记入审计。</p>
+      <div class="table-wrap">
+        <table id="skuTable">
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>名称</th>
+              <th>类型</th>
+              <th>价格(分)</th>
+              <th>隐藏</th>
+              <th>备注</th>
+            </tr>
+          </thead>
+          <tbody id="skuRows"></tbody>
+        </table>
+      </div>
+      <button id="btnSaveSkus">保存 SKU 变更</button>
+    </section>
+
+    <section id="tab-worlds" class="panel tab-pane hidden">
+      <h2>方寸境列表</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>宠·境 ID</th>
+              <th>模式</th>
+              <th>设备</th>
+              <th>城市</th>
+              <th>主人</th>
+            </tr>
+          </thead>
+          <tbody id="worldRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-grant" class="panel tab-pane hidden">
+      <h2>发放虚拟物品</h2>
+      <div class="row">
+        <input id="grantOwner" placeholder="owner_id" list="accountHints" />
+        <datalist id="accountHints"></datalist>
+        <select id="grantSku"></select>
+        <input id="grantQty" type="number" value="5" min="1" />
+        <button id="btnGrant">发放</button>
+      </div>
+    </section>
+
+    <section id="tab-audit" class="panel tab-pane hidden">
+      <h2>操作审计</h2>
+      <button id="btnRefreshAudit" class="ghost">刷新</button>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>时间</th>
+              <th>操作者</th>
+              <th>动作</th>
+              <th>详情</th>
+            </tr>
+          </thead>
+          <tbody id="auditRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-users" class="panel tab-pane hidden">
+      <h2>后台账号 (RBAC)</h2>
+      <p class="sub">super / ops / partner / support / readonly · 仅 super 可管理</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>账号</th>
+              <th>显示名</th>
+              <th>角色</th>
+              <th>状态</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="userRows"></tbody>
+        </table>
+      </div>
+      <h3>新建</h3>
+      <div class="row">
+        <input id="newUserId" placeholder="user_id" />
+        <input id="newDisplay" placeholder="显示名" />
+        <select id="newRole">
+          <option value="ops">ops</option>
+          <option value="partner">partner</option>
+          <option value="support">support</option>
+          <option value="readonly">readonly</option>
+          <option value="super">super</option>
+        </select>
+        <input id="newPassword" type="password" placeholder="初始密码" />
+        <button id="btnCreateUser">创建</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

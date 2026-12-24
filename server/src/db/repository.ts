@@ -1,3 +1,4 @@
+import { normalizePlatformConfig } from "@petrealm/shared";
 import type { MemoryStore } from "../store";
 import type pg from "pg";
 
@@ -103,6 +104,9 @@ export async function loadStoreFromDb(
 
   const logs = await loadJsonBlob(client, "consume_logs");
   store.consumeLogs = Array.isArray(logs) ? (logs as never) : [];
+
+  const platform = await loadJsonBlob(client, "platform_config");
+  store.platformConfig = normalizePlatformConfig(platform as never);
 }
 
 async function flushJsonMap(
@@ -215,6 +219,7 @@ export async function saveStoreToDb(
     await flushSet(client, "order_keys", store.orderKeys);
 
     await flushJsonBlob(client, "consume_logs", store.consumeLogs);
+    await flushJsonBlob(client, "platform_config", store.platformConfig);
 
     await client.query("COMMIT");
   } catch (err) {

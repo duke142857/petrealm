@@ -13,6 +13,7 @@ import { registerScheduleRoutes } from "./scheduleRoutes";
 import { registerAccountRoutes } from "./accountRoutes";
 import { registerConfigRoutes } from "./configRoutes";
 import { registerShelterRoutes } from "./shelterRoutes";
+import { registerAdminRoutes } from "./adminRoutes";
 import { codeToOpenId } from "../wechat";
 
 export function registerRoutes(app: FastifyInstance, ctx: AppContext) {
@@ -63,4 +64,5 @@ export function registerRoutes(app: FastifyInstance, ctx: AppContext) {
   registerAccountRoutes(app, ctx);
   registerConfigRoutes(app, ctx);
   registerShelterRoutes(app, ctx);
+  registerAdminRoutes(app, ctx);
 }

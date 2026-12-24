@@ -1,3 +1,4 @@
+import { defaultPlatformConfig, type PlatformConfig } from "@petrealm/shared";
 import type {
   Account,
   AccountSettings,
@@ -85,4 +86,9 @@ export class MemoryStore {
   neighborGifts = new Map<string, NeighborGift>();
 
   neighborGiftKeys = new Set<string>();
+
+  /** 运营后台配置（合作品牌、SKU） */
+  platformConfig: PlatformConfig = defaultPlatformConfig();
+
+  adminSessions?: Map<string, import("./adminAuth").AdminSession>;
 }

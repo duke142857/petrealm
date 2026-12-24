@@ -9,6 +9,7 @@ import {
   isStapleFreeFeed,
   resolveFoodSku,
   speciesAllowsFood,
+  isFoodSkuPurchasable,
   applyMedicine,
   breedingUnavailableReason,
   BREEDING_ENABLED,
@@ -163,11 +164,13 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
       if (!speciesAllowsFood(def, pet.species)) {
         return reply.code(409).send({ error: "food_species_mismatch" });
       }
-      const listed =
-        def.own_brand ||
-        def.partner_listed ||
-        extraListedPartnerFoods().includes(def.sku);
-      if (!listed) {
+      if (
+        !isFoodSkuPurchasable(
+          foodSku,
+          ctx.store.platformConfig,
+          extraListedPartnerFoods(),
+        )
+      ) {
         return reply.code(403).send({ error: "food_not_on_shelf" });
       }
       const rows = listInventory(ctx.store, account_id);
