@@ -6,11 +6,11 @@
 | 项目 | 内容 |
 |------|------|
 | **产品名（对外）** | **宠·境**（**宠** 与 **境** 同等重要，见 **§2.0**） |
-| **英文产品名** | **Pet · Realm**（与中文 **宠·境** 同构；**方寸** 不进产品主名，见 **§2.0.3**） |
+| **英文产品名** | **Pet · Square-Inch**（**境** 蕴含在 Square-Inch 一方天地里，英文主标不写 Realm；见 **§2.0.3**） |
 | 工程代号 / npm | **PetRealm**（slug `petrealm`）· `@petrealm/*`；**不用中文拼音**作仓库名；Git 远程 / 本地文件夹可暂仍为 `micropet` |
 | 曾用工程名 | **MicroPet**、`micropet_id`（已废弃，见 **§2.0.2**） |
 | 曾用对外名 | 微宠 · 小宠界；方宠 · 小宠界（仅文档过渡） |
-| 文档版本 | **V3.4.7** 统一真源 · **全量交付规格** |
+| 文档版本 | **V3.4.8** 统一真源 · **全量交付规格** |
 | 日期 | 2026-12-24 |
 | 文档 Owner | 广州盛益昌科技有限公司（产品 / 开发 / 测试一体） |
 | 真源路径 | 本仓库 [`docs/PRD.md`](./PRD.md)；工作区副本 `微宠 · 小宠界 产品需求文档（PRD）.md`（勿再以 docx 分叉修订） |
@@ -61,6 +61,7 @@
 | V3.4.5 | 工程落地 **Fangcun** + **`realm_id`**；英文 **Square-Inch Realm**；方寸山 **Mind / Square-Inch Mountain** 意象 **§2.0.3** |
 | V3.4.6 | 英文主名改为 **Pet · Realm**（补全 **宠**）；**Square-Inch** 仅作方寸主张，不作「只有 realm」的简称 |
 | V3.4.7 | 工程 slug **petrealm** / `@petrealm/*`；废止拼音 **fangcun** |
+| V3.4.8 | 英文主名 **Pet · Square-Inch**（**宠** 在前）；**境** 仅中文 **宠·境** 显式出现，英文以方寸一方蕴含 |
 
 > **为何整合为一份？** 双文档会导致 Visit 时长、章节号（两个 4.7/7.4/9.1）、H-03 优先级不一致。工程规格与产品验收应在同一版本闭环。**Word（`投影宠物…docx`）仅作历史归档或从本 Markdown 导出，不再单独改版本。**
 
@@ -178,43 +179,45 @@
 | 层级 | 约定 | 说明 |
 |------|------|------|
 | **中文产品** | **宠·境** | 用户只看中文名；**宠**/**境** 各半，见 **2.0.1** |
-| **英文产品** | **Pet · Realm** | 众筹 / 海外电商 **主标**；**Pet** = **宠**、**Realm** = **境**，中间点 **·** 与中文等权 |
-| **方寸（英文主张）** | **Square-Inch** … | **不是**产品全称；见 **2.0.3**（禁用仅写 *Square-Inch · Realm* 当主名——会丢掉 **Pet/宠**） |
-| **工程代号** | **PetRealm** | npm 根包 **`petrealm`**，**`@petrealm/shared`** / **`@petrealm/server`**；库用户 `petrealm`；与英文产品 **Pet · Realm** 同系，**不作「方寸」拼音直译** |
+| **英文产品** | **Pet · Square-Inch** | 海外主标；**Pet** = **宠**；**Square-Inch** = **方寸 + 境**（桌上这一方可居住天地），不必另写 *Realm* |
+| **中文产品** | **宠·境** | **境** 字保留；与英文 **不同构拼字**，语义对齐即可 |
+| **工程代号** | **PetRealm**（`petrealm`） | npm **`@petrealm/*`**；**Realm** 仅技术层（`realm_id`），**不出**消费级英文主标 |
 | **Git 远程** | `micropet`（可保留） | 仅 URL/本地文件夹；文档与依赖不再出现 MicroPet |
 | **公开 ID 字段** | **`realm_id`** | 每 `World` 一行；对外文案 **宠·境 ID**；索引表 `realm_id_index` |
 | **Legacy** | `micropet_id`、`micropet_id_index` | `patchWorldLegacy` / 读库时迁入 `realm_id`；API 请求体短期仍可读旧键 |
 
 **为何用 realm 不用 petId：** **境** 对应一整块可串门、可摆件、可换肤的 **realm**（空间），不是单只宠物的 ID。
 
-**为何 slug 用 petrealm：** 与 **Pet · Realm** / **`realm_id`** 一致，**宠 + 境** 都在；*MicroPet* 偏宠、拼音 *fangcun* 仅方寸且直译，均不作工程主名。**方寸** 只出现在中文主张与英文 **Square-Inch** 副标（**2.0.3**）。
+**为何 slug 用 petrealm：** 代码里 **境** 用 **realm**（`realm_id`）；消费级英文用 **Pet · Square-Inch**。不用 *MicroPet*、不用拼音 *fangcun*。
 
 界面与客服统称 **宠·境 ID**（不说「微宠 ID」「MicroPet ID」）。
 
-#### 2.0.3 英文：Pet · Realm 与 Square-Inch（分工）
+#### 2.0.3 英文主名：**Pet · Square-Inch**（境字不在主标里拼写）
 
-中文 **宠·境** 在英文里 **一一对位**，不要换成只有「方寸 + 境」的写法：
+中文 **宠·境** 两个字都要显性出现（含 **境**）。英文主标用 **Pet · Square-Inch** 一行解决：**宠** = **Pet**；**境** 不显式写 *Realm*，而 **蕴含** 在 **Square-Inch**（方寸之间那一 **方** 可住、可串门、可摆件的天地）里。
 
-| 中文 | 英文产品层 | 说明 |
-|------|------------|------|
-| **宠·境** | **Pet · Realm** | 正式主名；logo、应用商店标题、版权行 |
-| **宠** | **Pet** | 生命、陪伴、养成（不是隐藏在副标题里） |
-| **境** | **Realm** | 空间、天气、场景、一机一 world；字段 `realm_id` |
-| **方寸 / 主张** | **Square-Inch** … | **广告与包装副标**，不是替代 **Pet · Realm** 的短称 |
+**顺序为何是 Pet · Square-Inch，而不是 Square-Inch · Pet：**
 
-**常见误用：** 主标只写 **Square-Inch · Realm**（或 Square-Inch Realm）→ 读者只见「方寸里的境」，**Pet/宠 消失**，与 **2.0.1** 双支柱冲突。正确做法是 **主标 Pet · Realm**，方寸另起一行，例如：
+| 顺序 | 读感 | 结论 |
+|------|------|------|
+| **Pet · Square-Inch**（推荐） | 先生命、再这一方桌面世界；与中文 **宠** 在前、**境** 在后一致 | **海外主标 / logo** |
+| **Square-Inch · Pet** | 先硬件尺度、后宠物；偏_gadget_ 叙事，**宠** 像装进盒子的内容物 | 可用于 **包装盒侧面、众筹头图**（强调方块形态），不作主标 |
 
-- **Pet · Realm** — *a square-inch world on your desk*
-- **Pet · Realm** · *Square-Inch between worlds*（campaign 可选）
+**不推荐：** 仅 **Square-Inch · Realm**（无 Pet）——丢 **宠**；仅 **Square-Inch**——丢 **宠** 也弱 **境** 的生命感。
 
-「方寸山」叙事（**不**写进 npm / 固件名）：
+**副标（可选，campaign）：**
 
-| 中文意象 | 英文参考 | 用法 |
-|----------|----------|------|
-| 方寸 / 方寸山 | **Square-Inch Mountain** | 包装盒侧面、品牌片；与 **Square-Inch** 主张同系 |
-| 心之所在的山 | **Mind Mountain**、**The Heart's Mountain** | 情感向广告字幕（诗意，非法律主体名） |
+- **Pet · Square-Inch** — *a world between your palms*
+- **Pet · Square-Inch** · *Square-Inch Mountain*（借 **方寸山** 意象时，见下表）
 
-英文 UI：对外 **Realm ID**（对应宠·境 ID）；内部工程 **PetRealm**（`petrealm`）+ `realm_id`。
+「方寸山」诗意英文（包装 / 品牌片，非 npm 名）：
+
+| 中文意象 | 英文参考 |
+|----------|----------|
+| 方寸 / 方寸山 | **Square-Inch Mountain** |
+| 心之所在的山 | **Mind Mountain**、**The Heart's Mountain** |
+
+**技术层与主标分离：** 英文 UI 仍可写 **Realm ID**（= 宠·境 ID）；代码 **`realm_id`**、工程 **petrealm** —— **Realm** 给开发者/协议用，**不**与 **Pet · Square-Inch** 抢主标位置。
 
 ### 2.1 一句话定位
 
@@ -2373,8 +2376,9 @@ Plus **不加功能**，加 **可视面积、亮度冗余与配件溢价**；Std
 |------|------|
 | **宠·境** | 对外产品名；**宠**（生命）与 **境**（空间）并列，见 **2.0.1** |
 | **PetRealm** / `petrealm` | 工程代号；npm `@petrealm/*`（非拼音、非仅方寸） |
-| **Pet · Realm** | 英文产品名；**Pet** = 宠、**Realm** = 境 |
-| **Square-Inch** | 方寸主张（副标 / 广告），非单独主名 |
+| **Pet · Square-Inch** | 英文消费级主名；**境** 蕴含于 Square-Inch |
+| **宠·境** | 中文主名；**境** 字显式 |
+| **realm** / `realm_id` | 技术层「境」；非英文主标用词 |
 | **宠·境 ID** / **`realm_id`** | 每 World 公开短码；legacy `micropet_id` 见 **2.0.2** |
 | 宠境（SKU） | 可替换底座外壳主题场景（H-09），非产品全称 |
 | 名迹遛弯 | 5.15 户外探索场地，非串门 |
@@ -2440,4 +2444,4 @@ Plus **不加功能**，加 **可视面积、亮度冗余与配件溢价**；Std
 
 ---
 
-*— 文档结束 · V3.4.7 —*
+*— 文档结束 · V3.4.8 —*
