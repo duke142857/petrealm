@@ -44,6 +44,14 @@ async function heartbeat() {
   if (data.sound_response?.vocal) {
     console.log("sound_response ->", data.sound_response);
   }
+  if (data.rhythm) {
+    console.log(
+      "rhythm ->",
+      data.rhythm.phase,
+      "backlight",
+      data.rhythm.backlight_on,
+    );
+  }
   console.log(
     "heartbeat ->",
     data.pet?.hunger,

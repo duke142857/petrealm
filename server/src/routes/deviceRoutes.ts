@@ -24,6 +24,8 @@ export function registerDeviceRoutes(app: FastifyInstance, ctx: AppContext) {
       pet: Partial<Pet>;
       motion?: MotionSample;
       sound_event?: ExternalSoundEvent;
+      /** 环境光 lx，可选；5.25 感光 */
+      als_lux?: number;
     };
   }>("/api/v1/device/heartbeat", async (req, reply) => {
     const device_id = req.body?.device_id?.trim();
@@ -76,6 +78,7 @@ export function registerDeviceRoutes(app: FastifyInstance, ctx: AppContext) {
       now,
       liveWorld.timezone_offset_min,
       merged,
+      req.body.als_lux,
     );
     const celebration = detectCelebration(
       now,
