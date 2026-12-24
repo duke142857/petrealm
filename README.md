@@ -4,7 +4,7 @@
 
 **版权：** 广州盛益昌科技有限公司，专有软件。详见 [LICENSE](./LICENSE)。
 
-实现进度见 [docs/IMPLEMENTATION_STATUS.md](./docs/IMPLEMENTATION_STATUS.md)
+产品真源 [docs/PRD.md](./docs/PRD.md)（当前 **V3.3.8**）· 实现对照 [docs/IMPLEMENTATION_STATUS.md](./docs/IMPLEMENTATION_STATUS.md)
 
 PRD 中 P3/Cut 项(合育、真微信支付、ESP32 量产固件等)仍以文档为准分批落地
 
