@@ -57,10 +57,25 @@
   color: #e8ecf0;
 }
 
+.light-card {
+  margin-bottom: 24rpx;
+}
+
+.meal-line.minor {
+  margin-top: 4rpx;
+  font-size: 24rpx;
+  color: #9aa8b8;
+}
+
 .light-actions {
   display: flex;
   gap: 12rpx;
   margin-top: 16rpx;
+}
+
+.btn.ghost.mini.light-active {
+  border-color: #5eb8ff;
+  color: #5eb8ff;
 }
 
 .card {

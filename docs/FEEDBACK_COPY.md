@@ -25,12 +25,17 @@
 | `block_bound_to_other_world` | 这块 NFC 已属于另一方宠·境 |
 | `use_visit_nfc` | 这是串门门牌，请用串门贴块流程 |
 
-## 主机 / 账号
+## 主机 / 账号 / 灯光
 
 | `error` | 用户文案 |
 |---------|----------|
 | `bare_host_no_feed` | 先接一只宠物回家，才能喂食 |
 | `bare_host_no_clean` | 裸机模式不能清理 |
+| `invalid_mode` | 灯光模式无效，请重选 |
+| `invalid_bedtime_hour` | 就寝时间请在 20:00–23:00 之间 |
+| `world_not_found` | 还没创建你的宠·境 |
+| `device_unbound` | 这台设备还没绑定到你的境 |
+| `not_in_family` | 这只宠物不在你的境里 |
 
 ## 陌生外界声（5.9 · 仅狗吠）
 

@@ -1,4 +1,7 @@
 .wrap { padding: 24rpx; color: #e8eef5; }
-.row { display: flex; justify-content: space-between; padding: 24rpx 0; border-bottom: 1px solid #2a3544; }
+.row { display: flex; justify-content: space-between; align-items: center; padding: 24rpx 0; border-bottom: 1px solid #2a3544; }
+.row.col { flex-direction: column; align-items: flex-start; gap: 12rpx; }
+.picker-val { color: #5eb8ff; padding: 8rpx 0; }
 .btn { margin-top: 32rpx; background: #3d8bfd; color: #fff; }
 .btn.ghost { background: transparent; border: 1px solid #3d8bfd; color: #3d8bfd; }
+.btn.danger { background: transparent; border: 1px solid #c44; color: #e88; }

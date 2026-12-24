@@ -1,8 +1,10 @@
 const api = require("../../services/api");
+const { rhythmNowLine } = require("../../utils/displayCopy");
 
 Page({
   data: {
     rhythm: null,
+    rhythmLine: "",
     celebration: { kind: "none" },
     tasks: [],
     achievements: [],
@@ -16,6 +18,7 @@ Page({
       .then((res) => {
         this.setData({
           rhythm: res.rhythm,
+          rhythmLine: res.rhythm ? rhythmNowLine(res.rhythm) : "",
           celebration: res.celebration,
           tasks: res.onboarding.tasks,
           dayIndex: res.onboarding.day_index,

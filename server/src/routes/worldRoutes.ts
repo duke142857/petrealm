@@ -8,8 +8,9 @@ import {
   mockWeatherForCity,
   patchPetLegacy,
   setDefaultVisitHostRealmId,
-  computeRhythmForWorld,
   applyLightOverride,
+  applyBedtimeHour,
+  isWeatherCacheFresh,
   type LightOverride,
 } from "@petrealm/shared";
 import type { FastifyInstance } from "fastify";
@@ -17,6 +18,20 @@ import { requireAccount } from "../authMiddleware";
 import type { AppContext } from "../context";
 import { getWorldForOwner } from "../worldHelpers";
 import { listInventory } from "../inventoryStore";
+import { computeRhythmForAccount } from "../rhythmHelper";
+
+function requireWorldPack(
+  ctx: AppContext,
+  account_id: string,
+  reply: { code: (n: number) => { send: (b: unknown) => unknown } },
+) {
+  const world_id = ctx.store.ownerToWorldId.get(account_id);
+  if (!world_id) {
+    reply.code(404).send({ error: "world_not_found" });
+    return null;
+  }
+  return getWorldForOwner(ctx.store, account_id);
+}
 
 export function registerWorldRoutes(app: FastifyInstance, ctx: AppContext) {
   app.get("/api/v1/world/me", async (req, reply) => {
@@ -48,7 +63,12 @@ export function registerWorldRoutes(app: FastifyInstance, ctx: AppContext) {
         )
       : null;
     const default_visit_host_realm_id = getDefaultVisitHostRealmId(pack.world);
-    const rhythm = computeRhythmForWorld(new Date(), pack.world, pet);
+    const rhythm = computeRhythmForAccount(
+      ctx.store,
+      account_id,
+      pack.world,
+      pet,
+    );
     return {
       world: pack.world,
       pet,
@@ -73,7 +93,13 @@ export function registerWorldRoutes(app: FastifyInstance, ctx: AppContext) {
       if (mode !== "auto" && mode !== "on" && mode !== "off") {
         return reply.code(400).send({ error: "invalid_mode" });
       }
-      const pack = getWorldForOwner(ctx.store, account_id)!;
+      const pack = requireWorldPack(ctx, account_id, reply);
+      if (!pack) {
+        return;
+      }
+      const pet = pack.world.active_pet_id
+        ? ctx.store.pets.get(pack.world.active_pet_id)
+        : null;
       const next = {
         ...pack.world,
         ambient_config: applyLightOverride(pack.world.ambient_config, mode),
@@ -82,7 +108,48 @@ export function registerWorldRoutes(app: FastifyInstance, ctx: AppContext) {
       };
       ctx.store.worlds.set(pack.world_id, next);
       ctx.persist();
-      const rhythm = computeRhythmForWorld(new Date(), next, null);
+      const rhythm = computeRhythmForAccount(
+        ctx.store,
+        account_id,
+        next,
+        pet ?? null,
+      );
+      return { world: next, rhythm, schema_version: SCHEMA_VERSION };
+    },
+  );
+
+  app.post<{ Body: { bedtime_hour: number } }>(
+    "/api/v1/world/bedtime",
+    async (req, reply) => {
+      const account_id = requireAccount(ctx, req, reply);
+      if (!account_id) {
+        return;
+      }
+      const hour = req.body?.bedtime_hour;
+      if (typeof hour !== "number" || hour < 20 || hour > 23) {
+        return reply.code(400).send({ error: "invalid_bedtime_hour" });
+      }
+      const pack = requireWorldPack(ctx, account_id, reply);
+      if (!pack) {
+        return;
+      }
+      const pet = pack.world.active_pet_id
+        ? ctx.store.pets.get(pack.world.active_pet_id)
+        : null;
+      const next = {
+        ...pack.world,
+        ambient_config: applyBedtimeHour(pack.world.ambient_config, hour),
+        sync_version: pack.world.sync_version + 1,
+        updated_at: new Date().toISOString(),
+      };
+      ctx.store.worlds.set(pack.world_id, next);
+      ctx.persist();
+      const rhythm = computeRhythmForAccount(
+        ctx.store,
+        account_id,
+        next,
+        pet ?? null,
+      );
       return { world: next, rhythm, schema_version: SCHEMA_VERSION };
     },
   );
@@ -160,27 +227,56 @@ export function registerWorldRoutes(app: FastifyInstance, ctx: AppContext) {
     };
   });
 
-  app.post<{ Body: { city?: string } }>(
+  app.post<{ Body: { city?: string; force?: boolean } }>(
     "/api/v1/world/weather",
     async (req, reply) => {
       const account_id = requireAccount(ctx, req, reply);
       if (!account_id) {
         return;
       }
-      const world_id = ctx.store.ownerToWorldId.get(account_id)!;
-      const world = ctx.store.worlds.get(world_id)!;
-      const city = req.body?.city?.trim() || "Shanghai";
-      const weather_cache = mockWeatherForCity(city);
-      const next = {
-        ...world,
-        gps_city: city,
-        weather_cache,
-        sync_version: world.sync_version + 1,
-        updated_at: new Date().toISOString(),
+      const pack = requireWorldPack(ctx, account_id, reply);
+      if (!pack) {
+        return;
+      }
+      const world = pack.world;
+      const city =
+        req.body?.city?.trim() || world.gps_city?.trim() || "Shanghai";
+      const pet = world.active_pet_id
+        ? ctx.store.pets.get(world.active_pet_id)
+        : null;
+      const now = new Date();
+      let nextWorld = world;
+      if (
+        req.body?.force ||
+        !isWeatherCacheFresh(world.weather_cache, now) ||
+        world.gps_city !== city
+      ) {
+        const weather_cache = mockWeatherForCity(
+          city,
+          world.timezone_offset_min,
+        );
+        nextWorld = {
+          ...world,
+          gps_city: city,
+          weather_cache,
+          sync_version: world.sync_version + 1,
+          updated_at: now.toISOString(),
+        };
+        ctx.store.worlds.set(pack.world_id, nextWorld);
+        ctx.persist();
+      }
+      const rhythm = computeRhythmForAccount(
+        ctx.store,
+        account_id,
+        nextWorld,
+        pet ?? null,
+      );
+      return {
+        world: nextWorld,
+        rhythm,
+        weather_cached: nextWorld === world,
+        schema_version: SCHEMA_VERSION,
       };
-      ctx.store.worlds.set(world_id, next);
-      ctx.persist();
-      return { world: next, schema_version: SCHEMA_VERSION };
     },
   );
 

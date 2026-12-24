@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { computeRhythm } from "./rhythm";
+import { computeRhythm, rhythmSummaryZh } from "./rhythm";
 import type { Pet } from "./schema";
 
 const pet = { status: "healthy" } as Pet;
@@ -46,5 +46,22 @@ const manual = computeRhythm({
   },
 });
 assert.equal(manual.backlight_on, true);
+
+const eveMute = computeRhythm({
+  now: new Date("2026-06-15T12:00:00.000Z"),
+  offsetMin: 480,
+  pet,
+  weather: { temp_c: 20, icon: "sun", fetched_at: "", ...solar },
+  sound_muted_night: true,
+});
+assert.equal(eveMute.phase, "evening");
+assert.equal(eveMute.sound_muted, true);
+
+const summary = rhythmSummaryZh({
+  sunrise_local: "06:00",
+  sunset_local: "18:00",
+  bedtime_local: "22:00",
+});
+assert.ok(summary.includes("背光关"));
 
 console.log("rhythm.test ok");

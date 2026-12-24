@@ -1,6 +1,7 @@
 <view class="wrap">
   <view class="card" wx:if="{{rhythm}}">
-  <text>作息：{{rhythm.phase}} · 亮度 {{rhythm.brightness_pct}}%</text>
+  <text>{{rhythmLine}}</text>
+  <text class="sub">亮度 {{rhythm.brightness_pct}}%</text>
   </view>
   <view class="card" wx:if="{{celebration.kind !== 'none'}}">
     <text>今日仪式：{{celebration.kind}}</text>

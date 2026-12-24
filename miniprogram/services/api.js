@@ -97,11 +97,22 @@ function walkPet(petId, minutes) {
   });
 }
 
-function refreshWeather(city) {
+function refreshWeather(city, force) {
   return request("/api/v1/world/weather", {
     method: "POST",
-    data: { city },
+    data: { city: city || undefined, force: !!force },
   });
+}
+
+function setWorldBedtime(bedtimeHour) {
+  return request("/api/v1/world/bedtime", {
+    method: "POST",
+    data: { bedtime_hour: bedtimeHour },
+  });
+}
+
+function deleteAccount() {
+  return request("/api/v1/account/delete", { method: "POST" });
 }
 
 function fetchShop() {
@@ -316,6 +327,8 @@ module.exports = {
   visitStart,
   setVisitDefault,
   setWorldLight,
+  setWorldBedtime,
+  deleteAccount,
   visitNfc,
   visitAccept,
   visitReturn,

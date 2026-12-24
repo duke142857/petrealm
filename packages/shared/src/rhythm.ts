@@ -1,8 +1,9 @@
 import type { Pet, PetStatus, WeatherCache, World } from "./schema";
+import { ymdForOffset } from "./mealPlan";
 import {
   latitudeForCity,
   parseLocalHm,
-  solarBoundsForDate,
+  solarBoundsForLocalDate,
 } from "./solar";
 
 export type DayPhase = "dawn" | "day" | "evening" | "sleep";
@@ -34,7 +35,62 @@ export interface RhythmInput {
   weather?: WeatherCache | null;
   gps_city?: string | null;
   ambient_config?: Record<string, unknown>;
+  /** 账号设置：傍晚/安睡时段也静音 */
+  sound_muted_night?: boolean;
 }
+
+export const RHYTHM_PHASE_ZH: Record<DayPhase, string> = {
+  dawn: "清晨",
+  day: "白天",
+  evening: "傍晚",
+  sleep: "安睡",
+};
+
+export const PET_STATUS_ZH: Record<string, string> = {
+  healthy: "精神不错",
+  hungry: "有点饿",
+  dirty: "该洗澡了",
+  sad: "闷闷的",
+  sick_mild: "有点不舒服",
+  sick_severe: "病得厉害",
+  recovering: "慢慢恢复中",
+  dead: "已离世",
+  dizzy: "晕乎乎的",
+};
+
+export function rhythmSummaryZh(
+  rhythm: Pick<RhythmState, "sunrise_local" | "sunset_local" | "bedtime_local">,
+): string {
+  const sr = rhythm.sunrise_local ?? "06:00";
+  const ss = rhythm.sunset_local ?? "18:00";
+  const bed = rhythm.bedtime_local ?? "22:00";
+  return `白天 ${sr}–${ss} 背光关 · 日落至 ${bed} 柔光 · ${bed} 后熄灯`;
+}
+
+export function rhythmNowLine(
+  rhythm: Pick<
+    RhythmState,
+    "phase" | "backlight_on" | "light_override" | "als_dim_active"
+  >,
+): string {
+  const phase = RHYTHM_PHASE_ZH[rhythm.phase] ?? rhythm.phase;
+  const lamp = rhythm.backlight_on ? "背光亮" : "背光灭";
+  const extra =
+    rhythm.light_override !== "auto"
+      ? rhythm.light_override === "on"
+        ? " · 手动开着"
+        : " · 手动关着"
+      : rhythm.als_dim_active
+        ? " · 感光压暗"
+        : "";
+  return `此刻${phase} · ${lamp}${extra}`;
+}
+
+export const LIGHT_OVERRIDE_ZH: Record<LightOverride, string> = {
+  auto: "自动",
+  on: "开灯",
+  off: "关灯",
+};
 
 const ALS_BRIGHT_ROOM_LUX = 80;
 const ALS_DARK_ROOM_LUX = 25;
@@ -53,6 +109,7 @@ export function localMinutes(now: Date, offsetMin: number): number {
 
 function resolveSolar(
   now: Date,
+  offsetMin: number,
   weather: WeatherCache | null | undefined,
   gps_city: string | null | undefined,
 ): { sunrise_min: number; sunset_min: number } {
@@ -67,7 +124,8 @@ function resolveSolar(
     return fromWx;
   }
   const lat = latitudeForCity(gps_city);
-  return solarBoundsForDate(now, lat);
+  const ymd = ymdForOffset(now, offsetMin);
+  return solarBoundsForLocalDate(ymd, lat);
 }
 
 function lightOverrideFrom(
@@ -134,7 +192,12 @@ export function computeRhythm(
       : a;
 
   const ambient = input.ambient_config ?? {};
-  const solar = resolveSolar(input.now, input.weather, input.gps_city);
+  const solar = resolveSolar(
+    input.now,
+    input.offsetMin,
+    input.weather,
+    input.gps_city,
+  );
   const min = localMinutes(input.now, input.offsetMin);
   const bed = bedtimeMin(ambient);
   const override = lightOverrideFrom(ambient, input.now);
@@ -189,6 +252,14 @@ export function computeRhythm(
     sleep_pose_bias = Math.min(sleep_pose_bias, 0.15);
   }
 
+  if (
+    input.sound_muted_night &&
+    (phase === "evening" || phase === "sleep") &&
+    override === "auto"
+  ) {
+    sound_muted = true;
+  }
+
   let als_dim_active = false;
   if (
     override === "auto" &&
@@ -241,6 +312,7 @@ export function computeRhythmForWorld(
   >,
   pet: Pet | null,
   als_lux?: number | null,
+  opts?: { sound_muted_night?: boolean },
 ): RhythmState {
   return computeRhythm({
     now,
@@ -250,6 +322,7 @@ export function computeRhythmForWorld(
     weather: world.weather_cache,
     gps_city: world.gps_city,
     ambient_config: world.ambient_config,
+    sound_muted_night: opts?.sound_muted_night,
   });
 }
 

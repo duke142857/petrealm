@@ -17,6 +17,16 @@ export const USER_COPY_ZH: Record<string, string> = {
   not_visit_block: "这不是串门门牌块",
   active_neighbor_required: "须为已激活的境邻",
   invalid_visit_state: "串门状态已变化，请刷新",
+  invalid_mode: "灯光模式无效，请重选",
+  invalid_bedtime_hour: "就寝时间请在 20:00–23:00 之间",
+  world_not_found: "还没创建你的宠·境",
+  bare_host_locked_ambient: "桌面天境模式下先接宠物回家",
+  not_in_family: "这只宠物不在你的境里",
+  host_no_active_pet: "对方家里没有接客的宠物",
+  guest_pet_dead: "宠物已离世，无法串门",
+  guest_pet_mismatch: "串门的宠物对不上",
+  device_unbound: "这台设备还没绑定到你的境",
+  light_ok: "灯光已更新",
   http_error: "网络异常，请稍后再试",
 };
 

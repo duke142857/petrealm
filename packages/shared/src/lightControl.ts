@@ -20,3 +20,10 @@ export function applyLightOverride(
   }
   return next;
 }
+
+export function applyBedtimeHour(
+  ambient_config: Record<string, unknown>,
+  bedtime_hour: number,
+): Record<string, unknown> {
+  return { ...ambient_config, bedtime_hour };
+}

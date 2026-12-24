@@ -2,6 +2,11 @@ const api = require("../../services/api");
 const session = require("../../utils/session");
 const { newEventId } = require("../../utils/id");
 const { messageForError } = require("../../utils/userCopy");
+const {
+  rhythmSummaryZh,
+  rhythmNowLine,
+  petStatusZh,
+} = require("../../utils/displayCopy");
 
 Page({
   data: {
@@ -11,8 +16,11 @@ Page({
     tombstones: [],
     dizzyLabel: "",
     mealSummary: "",
+    rhythm: null,
     rhythmHint: "",
+    rhythmNow: "",
     lightOverride: "auto",
+    petStatusLabel: "",
   },
 
   dizzyText(tier) {
@@ -24,10 +32,20 @@ Page({
     return map[tier] || "";
   },
 
+  rhythmFromResponse(res) {
+    const rhythm = res.rhythm || null;
+    return {
+      rhythm,
+      rhythmHint: rhythm ? rhythmSummaryZh(rhythm) : "",
+      rhythmNow: rhythm ? rhythmNowLine(rhythm) : "",
+      lightOverride: rhythm ? rhythm.light_override : "auto",
+    };
+  },
+
   onShow() {
     this.ensureLogin()
       .then(() => this.loadWorld())
-      .catch((err) => {
+      .catch(() => {
         wx.showToast({ title: "请先完成登录", icon: "none" });
         this.devLoginAndReload();
       });
@@ -58,24 +76,35 @@ Page({
         tombstones: res.tombstones || [],
         dizzyLabel: tier && tier !== "none" ? this.dizzyText(tier) : "",
         mealSummary: res.meal_status ? res.meal_status.summary_zh : "",
-        rhythmHint: res.rhythm
-          ? `亮灯 ${res.rhythm.sunrise_local}–${res.rhythm.sunset_local} 关 · ${res.rhythm.bedtime_local} 熄`
-          : "",
-        lightOverride: res.rhythm ? res.rhythm.light_override : "auto",
+        petStatusLabel: res.pet ? petStatusZh(res.pet.status) : "",
+        ...this.rhythmFromResponse(res),
       });
     });
   },
 
   onWeather() {
+    const city =
+      (this.data.world && this.data.world.gps_city) || undefined;
     api
-      .refreshWeather("Shanghai")
+      .refreshWeather(city, true)
       .then((res) => {
+        const cached = res.weather_cached;
         this.setData({
           world: res.world,
           weather: res.world.weather_cache,
+          ...this.rhythmFromResponse(res),
+        });
+        wx.showToast({
+          title: cached ? "天气仍有效" : "天气已更新",
+          icon: "none",
         });
       })
-      .catch(() => wx.showToast({ title: "天气失败", icon: "none" }));
+      .catch((err) => {
+        wx.showToast({
+          title: messageForError(err && err.error),
+          icon: "none",
+        });
+      });
   },
 
   onRefresh() {
@@ -133,13 +162,17 @@ Page({
       .setWorldLight(mode)
       .then((res) => {
         this.setData({
-          lightOverride: res.rhythm.light_override,
-          rhythmHint: `已切为 ${
-            mode === "auto" ? "自动" : mode === "on" ? "开灯" : "关灯"
-          }`,
+          world: res.world,
+          ...this.rhythmFromResponse(res),
         });
+        wx.showToast({ title: "灯光已更新", icon: "success" });
       })
-      .catch(() => wx.showToast({ title: "设置失败", icon: "none" }));
+      .catch((err) => {
+        wx.showToast({
+          title: messageForError(err && err.error),
+          icon: "none",
+        });
+      });
   },
 
   onClean() {
@@ -153,8 +186,11 @@ Page({
         this.setData({ pet: res.pet });
         wx.showToast({ title: "已打扫", icon: "success" });
       })
-      .catch(() => {
-        wx.showToast({ title: "打扫失败", icon: "none" });
+      .catch((err) => {
+        wx.showToast({
+          title: messageForError(err && err.error),
+          icon: "none",
+        });
       });
   },
 });

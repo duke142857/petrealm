@@ -26,13 +26,24 @@ export function latitudeForCity(city: string | null | undefined): number {
   return 22 + (seed % 18);
 }
 
-/** 简化的太阳时角估算（足够驱动背光策略） */
-export function solarBoundsForDate(
-  now: Date,
+/** 当地日历 YYYY-MM-DD → 年内第几天 */
+export function dayOfYearFromYmd(ymd: string): number {
+  const [y, m, d] = ymd.split("-").map(Number);
+  const mid = Date.UTC(y, m - 1, d);
+  const start = Date.UTC(y, 0, 0);
+  return Math.floor((mid - start) / 86_400_000) + 1;
+}
+
+/** 按当地日期估算日出日落（与 timezone_offset_min 对齐） */
+export function solarBoundsForLocalDate(
+  ymd: string,
   latitudeDeg: number,
 ): SolarBounds {
-  const start = Date.UTC(now.getUTCFullYear(), 0, 0);
-  const doy = Math.floor((now.getTime() - start) / 86_400_000) + 1;
+  const doy = dayOfYearFromYmd(ymd);
+  return solarBoundsFromDoy(doy, latitudeDeg);
+}
+
+function solarBoundsFromDoy(doy: number, latitudeDeg: number): SolarBounds {
   const lat = (latitudeDeg * Math.PI) / 180;
   const decl =
     (23.44 * Math.PI) / 180 *
@@ -49,6 +60,16 @@ export function solarBoundsForDate(
     sunrise_min: Math.round(sunriseHour * 60),
     sunset_min: Math.round(sunsetHour * 60),
   };
+}
+
+/** @deprecated 用 solarBoundsForLocalDate + 主人时区日期 */
+export function solarBoundsForDate(
+  now: Date,
+  latitudeDeg: number,
+): SolarBounds {
+  const start = Date.UTC(now.getUTCFullYear(), 0, 0);
+  const doy = Math.floor((now.getTime() - start) / 86_400_000) + 1;
+  return solarBoundsFromDoy(doy, latitudeDeg);
 }
 
 export function formatLocalHm(totalMin: number): string {

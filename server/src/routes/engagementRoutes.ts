@@ -4,7 +4,6 @@ import {
   buildShareCard,
   canClaimTask,
   claimOnboarding,
-  computeRhythmForWorld,
   detectCelebration,
   onboardingDayIndex,
   recomputeAchievements,
@@ -12,6 +11,7 @@ import {
 import type { FastifyInstance } from "fastify";
 import { requireAccount } from "../authMiddleware";
 import type { AppContext } from "../context";
+import { computeRhythmForAccount } from "../rhythmHelper";
 import { listNotifications } from "../notify";
 import { ensureProgress } from "../progress";
 import { getWorldForOwner } from "../worldHelpers";
@@ -30,7 +30,14 @@ export function registerEngagementRoutes(app: FastifyInstance, ctx: AppContext) 
       ? ctx.store.pets.get(pack.world.active_pet_id) ?? null
       : null;
     const now = new Date();
-    const rhythm = computeRhythmForWorld(now, pack.world, pet);
+    const rhythm = computeRhythmForAccount(
+      ctx.store,
+      account_id,
+      pack.world,
+      pet,
+      undefined,
+      now,
+    );
     const celebration = detectCelebration(
       now,
       pet?.birthday_mmdd ?? null,

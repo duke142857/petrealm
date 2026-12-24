@@ -1,6 +1,5 @@
 import {
   applyShakeMotion,
-  computeRhythmForWorld,
   detectCelebration,
   mergePetState,
   readFeedFeedback,
@@ -15,6 +14,7 @@ import type { FastifyInstance } from "fastify";
 import type { AppContext } from "../context";
 import type { Pet } from "@petrealm/shared";
 import { markDeviceOnline } from "../worldHelpers";
+import { computeRhythmForAccount } from "../rhythmHelper";
 
 export function registerDeviceRoutes(app: FastifyInstance, ctx: AppContext) {
   app.post<{
@@ -74,11 +74,13 @@ export function registerDeviceRoutes(app: FastifyInstance, ctx: AppContext) {
     markDeviceOnline(ctx.store, device_id, true);
     const liveWorld = ctx.store.worlds.get(world_id)!;
     const now = new Date();
-    const rhythm = computeRhythmForWorld(
-      now,
+    const rhythm = computeRhythmForAccount(
+      ctx.store,
+      owner_id,
       liveWorld,
       merged,
       req.body.als_lux,
+      now,
     );
     const celebration = detectCelebration(
       now,
@@ -122,7 +124,14 @@ export function registerDeviceRoutes(app: FastifyInstance, ctx: AppContext) {
         ? ctx.store.pets.get(world.active_pet_id)
         : null;
       const now = new Date();
-      const rhythm = computeRhythmForWorld(now, world, pet ?? null);
+      const rhythm = computeRhythmForAccount(
+        ctx.store,
+        owner_id,
+        world,
+        pet ?? null,
+        undefined,
+        now,
+      );
       const celebration = detectCelebration(
         now,
         pet?.birthday_mmdd ?? null,
