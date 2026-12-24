@@ -1,6 +1,7 @@
 export * from "./schema";
 export * from "./constants";
 export * from "./feed";
+export * from "./mealPlan";
 export * from "./clean";
 export * from "./tick";
 export * from "./petFactory";
@@ -28,6 +29,7 @@ export * from "./shelter";
 export * from "./portrait";
 export * from "./nfc";
 export * from "./nfcBind";
+export * from "./nfcVisit";
 export * from "./neighborGift";
 export * from "./breeding";
 export * from "./petLegacy";

@@ -47,6 +47,10 @@ export interface PetFlags {
   outdoor_potty_credit?: boolean;
   dizzy_tier?: DizzinessTier;
   dizzy_stagger?: number;
+  /** 5.11.3 分餐：当地日历日 YYYY-MM-DD */
+  meal_day?: string;
+  meals_today?: number;
+  last_meal_at?: string;
 }
 
 /** 设备上报的单次运动采样，固件加速度计换算后传入 */
@@ -403,7 +407,10 @@ export type NfcBlockCategory =
   | "train"
   | "scene"
   | "collector"
-  | "litter";
+  | "litter"
+  | "visit_gate";
+
+export type VisitNfcAction = "send" | "accept" | "return";
 
 export interface NfcBlockDef {
   block_uid: string;
@@ -413,6 +420,8 @@ export interface NfcBlockDef {
   block_category: NfcBlockCategory;
   /** 块在这一方宠·境里的分工文案（5.12.5） */
   role_hint: string;
+  /** 串门门牌块固定动作；缺省由服务端按待邀约/做客态推断（5.6.2） */
+  visit_nfc_action?: VisitNfcAction;
 }
 
 /** 一块 UID 只属一方宠·境；一方宠·境可绑多块；5.12.4 */

@@ -16,6 +16,12 @@ import {
   visitShouldAutoReturn,
   VisitError,
   FriendshipError,
+  bindOrAssertNfcBlock,
+  lookupBlock,
+  findPendingInviteForHost,
+  findGuestInProgressVisit,
+  resolveVisitNfcAction,
+  NfcBlockBindError,
   applyGiftTransfer,
   resolveGameConfig,
   patchPetLegacy,
@@ -238,6 +244,171 @@ export function registerSocialRoutes(app: FastifyInstance, ctx: AppContext) {
       );
       ctx.persist();
       return { visit, schema_version: SCHEMA_VERSION };
+    } catch (e) {
+      if (e instanceof VisitError) {
+        return reply.code(400).send({ error: e.code });
+      }
+      throw e;
+    }
+  });
+
+  app.post<{
+    Body: {
+      event_id: string;
+      block_uid: string;
+      host_realm_id?: string;
+      host_micropet_id?: string;
+      guest_pet_id?: string;
+      idempotency_key?: string;
+    };
+  }>("/api/v1/visit/nfc", async (req, reply) => {
+    const account_id = requireAccount(ctx, req, reply);
+    if (!account_id) {
+      return;
+    }
+    const body = req.body ?? {};
+    const { event_id, block_uid, guest_pet_id } = body;
+    if (!event_id || !block_uid) {
+      return reply.code(400).send({ error: "invalid_body" });
+    }
+    if (ctx.store.visitBlockEvents.has(event_id)) {
+      return { duplicate: true, schema_version: SCHEMA_VERSION };
+    }
+    const block = lookupBlock(block_uid);
+    if (!block || block.block_category !== "visit_gate") {
+      return reply.code(400).send({ error: "not_visit_block" });
+    }
+    const pack = getWorldForOwner(ctx.store, account_id)!;
+    const world = pack.world;
+    try {
+      bindOrAssertNfcBlock(
+        ctx.store.nfcBlockBindings,
+        block_uid,
+        world.world_id,
+        account_id,
+        block,
+      );
+    } catch (e) {
+      if (e instanceof NfcBlockBindError) {
+        return reply.code(403).send({ error: e.code });
+      }
+      throw e;
+    }
+    const pending = findPendingInviteForHost(
+      ctx.store.visits.values(),
+      world.world_id,
+    );
+    const guestActive = findGuestInProgressVisit(
+      ctx.store.visits.values(),
+      world.world_id,
+    );
+    let action;
+    try {
+      action = resolveVisitNfcAction(block, {
+        has_pending_invite_for_host: !!pending,
+        guest_visit_in_progress: !!guestActive,
+      });
+    } catch {
+      return reply.code(400).send({ error: "not_visit_block" });
+    }
+
+    if (action === "accept") {
+      if (!pending) {
+        return reply.code(404).send({ error: "no_pending_invite" });
+      }
+      if (pack.world_id !== pending.host_world_id) {
+        return reply.code(403).send({ error: "host_only" });
+      }
+      try {
+        const host = ctx.store.worlds.get(pending.host_world_id)!;
+        const guestOwner = ctx.store.worlds.get(pending.guest_owner_world_id)!;
+        let next = acceptVisit(pending);
+        const worlds = applyVisitToWorlds(next, host, guestOwner, "start");
+        ctx.store.worlds.set(host.world_id, worlds.host);
+        ctx.store.worlds.set(guestOwner.world_id, worlds.guestOwner);
+        ctx.store.visits.set(pending.visit_id, next);
+        ctx.store.visitBlockEvents.add(event_id);
+        ctx.persist();
+        return { visit: next, action, schema_version: SCHEMA_VERSION };
+      } catch (e) {
+        if (e instanceof VisitError) {
+          return reply.code(400).send({ error: e.code });
+        }
+        throw e;
+      }
+    }
+
+    if (action === "return") {
+      const visit = guestActive;
+      if (!visit) {
+        return reply.code(404).send({ error: "no_active_visit" });
+      }
+      const host = ctx.store.worlds.get(visit.host_world_id)!;
+      const guestOwner = ctx.store.worlds.get(visit.guest_owner_world_id)!;
+      const returning = beginReturn(visit, "reminder");
+      const done = completeVisit(returning, "reminder");
+      const worlds = applyVisitToWorlds(done, host, guestOwner, "end");
+      ctx.store.worlds.set(host.world_id, worlds.host);
+      ctx.store.worlds.set(guestOwner.world_id, worlds.guestOwner);
+      ctx.store.visits.set(visit.visit_id, done);
+      ctx.store.visitBlockEvents.add(event_id);
+      ctx.persist();
+      return { visit: done, action, schema_version: SCHEMA_VERSION };
+    }
+
+    const host_realm_id = realmIdFromBody(
+      body,
+      "host_realm_id",
+      "host_micropet_id",
+    );
+    const active_pet_id = guest_pet_id ?? world.active_pet_id;
+    if (!host_realm_id || !active_pet_id) {
+      return reply.code(400).send({ error: "host_realm_and_pet_required" });
+    }
+    const idempotency_key =
+      body.idempotency_key ?? `nfc_visit_${event_id}`;
+    if (ctx.store.visitKeys.has(idempotency_key)) {
+      const existing = [...ctx.store.visits.values()].find(
+        (v) => v.idempotency_key === idempotency_key,
+      );
+      ctx.store.visitBlockEvents.add(event_id);
+      return { visit: existing, action, duplicate: true, schema_version: SCHEMA_VERSION };
+    }
+    const host_world_id = ctx.store.realmIdToWorldId.get(host_realm_id);
+    if (!host_world_id) {
+      return reply.code(404).send({ error: "host_not_found" });
+    }
+    const host = ctx.store.worlds.get(host_world_id)!;
+    const guest_pet = ctx.store.pets.get(active_pet_id);
+    if (!guest_pet || guest_pet.owner_id !== account_id) {
+      return reply.code(404).send({ error: "pet_not_found" });
+    }
+    const frId = ctx.store.friendshipPairIndex.get(
+      friendshipPairKey(host_world_id, world.world_id),
+    );
+    const friendship = frId ? ctx.store.friendships.get(frId) : undefined;
+    if (!canVisit(friendship, host_world_id, world.world_id)) {
+      return reply.code(403).send({ error: "friendship_required" });
+    }
+    try {
+      const visit = createVisitInvite({
+        host_world: host,
+        guest_world: world,
+        guest_pet,
+        idempotency_key,
+      });
+      ctx.store.visits.set(visit.visit_id, visit);
+      ctx.store.visitKeys.add(idempotency_key);
+      enqueueNotify(
+        ctx.store,
+        host.owner_id,
+        "visit_invite",
+        "有宠来做客",
+        `${guest_pet.name} 想来串门（门牌块）`,
+      );
+      ctx.store.visitBlockEvents.add(event_id);
+      ctx.persist();
+      return { visit, action, schema_version: SCHEMA_VERSION };
     } catch (e) {
       if (e instanceof VisitError) {
         return reply.code(400).send({ error: e.code });

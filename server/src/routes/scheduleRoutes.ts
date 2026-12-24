@@ -1,6 +1,7 @@
 import {
   SCHEMA_VERSION,
   applyFeed,
+  FeedRejectedError,
   createFeedSchedule,
   scheduleMatches,
   simulatePet,
@@ -96,7 +97,18 @@ export function tickSchedules(ctx: AppContext): void {
     if (ctx.store.feedEvents.has(event_id)) {
       continue;
     }
-    const fed = applyFeed(pet, "schedule");
+    let fed;
+    try {
+      fed = applyFeed(pet, "schedule", {
+        timezone_offset_min: world.timezone_offset_min,
+      });
+    } catch (e) {
+      if (e instanceof FeedRejectedError) {
+        ctx.store.scheduleFireKeys.add(fireKey);
+        continue;
+      }
+      throw e;
+    }
     let nextPet = simulatePet(fed.pet, world, { afterFeed: true });
     ctx.store.pets.set(pet.pet_id, nextPet);
     ctx.store.feedEvents.add(event_id);

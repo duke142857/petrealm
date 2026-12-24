@@ -41,6 +41,8 @@ export class MemoryStore {
 
   feedEvents = new Set<string>();
 
+  visitBlockEvents = new Set<string>();
+
   deviceTokens = new Map<string, string>();
 
   schedules = new Map<string, FeedSchedule>();

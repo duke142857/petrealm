@@ -2,6 +2,7 @@ import {
   SCHEMA_VERSION,
   applyClean,
   applyFeed,
+  FeedRejectedError,
   applyMedicine,
   breedingUnavailableReason,
   BREEDING_ENABLED,
@@ -136,7 +137,17 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
     if (!pet || pet.owner_id !== account_id) {
       return reply.code(404).send({ error: "pet_not_found" });
     }
-    const fed = applyFeed(pet, feed_source);
+    let fed;
+    try {
+      fed = applyFeed(pet, feed_source, {
+        timezone_offset_min: world.timezone_offset_min,
+      });
+    } catch (e) {
+      if (e instanceof FeedRejectedError) {
+        return reply.code(409).send({ error: e.code });
+      }
+      throw e;
+    }
     pet = simulatePet(fed.pet, world, { afterFeed: true });
     ctx.store.pets.set(pet_id, pet);
     ctx.store.feedEvents.add(event_id);
@@ -457,10 +468,23 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
       }
       throw e;
     }
+    if (block.block_category === "visit_gate") {
+      return reply.code(400).send({ error: "use_visit_nfc" });
+    }
     if (block.item_sku !== "medicine_pack") {
       tryConsumeSku(ctx.store, account_id, block.item_sku, 1);
     }
-    let fed = applyFeed(pet, "nfc_block");
+    let fed;
+    try {
+      fed = applyFeed(pet, "nfc_block", {
+        timezone_offset_min: world.timezone_offset_min,
+      });
+    } catch (e) {
+      if (e instanceof FeedRejectedError) {
+        return reply.code(409).send({ error: e.code });
+      }
+      throw e;
+    }
     if (block.feed_bonus > 0) {
       fed = {
         ...fed,

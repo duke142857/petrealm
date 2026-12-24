@@ -33,6 +33,33 @@ export const NFC_BLOCKS: NfcBlockDef[] = [
     block_category: "toy",
     role_hint: "玩耍·心情",
   },
+  {
+    block_uid: "BLK_VISIT_OUT",
+    item_sku: "visit_gate_out",
+    feed_bonus: 0,
+    label: "串门门牌·出门",
+    block_category: "visit_gate",
+    role_hint: "串门·送它去玩",
+    visit_nfc_action: "send",
+  },
+  {
+    block_uid: "BLK_VISIT_IN",
+    item_sku: "visit_gate_in",
+    feed_bonus: 0,
+    label: "串门门牌·迎客",
+    block_category: "visit_gate",
+    role_hint: "串门·同意做客",
+    visit_nfc_action: "accept",
+  },
+  {
+    block_uid: "BLK_VISIT_HOME",
+    item_sku: "visit_gate_home",
+    feed_bonus: 0,
+    label: "串门门牌·回家",
+    block_category: "visit_gate",
+    role_hint: "串门·叫它回家",
+    visit_nfc_action: "return",
+  },
 ];
 
 export function lookupBlock(block_uid: string): NfcBlockDef | null {

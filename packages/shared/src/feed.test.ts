@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { applyFeed } from "./feed";
+import { applyFeed, FeedRejectedError } from "./feed";
+import { assessFeed, ymdForOffset } from "./mealPlan";
 import type { Pet } from "./schema";
 
 const base: Pet = {
@@ -49,5 +50,24 @@ const result = applyFeed(base, "app");
 assert.ok(result.pet.hunger > base.hunger);
 assert.ok(result.pet.thirst >= 80);
 assert.equal(result.auto_drink, true);
+
+const adult: Pet = { ...base, real_age: "adult", feed_count: 2, hunger: 90 };
+assert.throws(() => assessFeed(adult, new Date()), FeedRejectedError);
+
+const now = new Date();
+const adultFedOnce: Pet = {
+  ...base,
+  real_age: "adult",
+  feed_count: 1,
+  hunger: 50,
+  flags: {
+    meal_day: ymdForOffset(now, 480),
+    meals_today: 1,
+    last_meal_at: now.toISOString(),
+  },
+};
+assert.throws(() => assessFeed(adultFedOnce, now), (e: unknown) => {
+  return e instanceof FeedRejectedError && e.code === "meal_too_soon";
+});
 
 console.log("feed.test ok");
