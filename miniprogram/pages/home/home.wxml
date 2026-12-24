@@ -1,15 +1,23 @@
 <view class="page">
+  <view class="brand">
+    <text class="brand-cn">宠·境</text>
+    <text class="brand-en">Pet · Square-Inch</text>
+    <text class="tagline">一宠一界 · 方寸之间</text>
+  </view>
+
   <view class="card ambient" wx:if="{{world.host_mode === 'bare_host'}}">
-    <text class="title">桌面模式</text>
-    <text class="sub">天气与时钟在方块上展示</text>
-    <text class="hint">宠·境 ID {{world.realm_id}} · device {{world.device_id || '未绑机'}}</text>
+    <text class="title">桌面天境</text>
+    <text class="sub">方寸之间，天气与时钟在方块上流淌</text>
+    <text class="hint">宠·境 ID {{world.realm_id}}</text>
+    <text class="hint minor">设备 {{world.device_id || '未绑机'}}</text>
     <button class="btn primary" bindtap="goAdopt">接一只回家</button>
     <button class="btn" bindtap="goBind">绑机 / 换设备</button>
   </view>
 
   <view class="card pet" wx:else>
     <text class="title">{{pet.name}}</text>
-    <text class="sub">{{pet.species}} · {{pet.breed}} · 饥饿 {{pet.hunger}}</text>
+    <text class="sub">住在这一方小世界里 · {{pet.species}} {{pet.breed}}</text>
+    <text class="line">饥饿 {{pet.hunger}}</text>
     <text class="line">心情 {{pet.mood}} · 清洁 {{pet.hygiene}} · {{pet.status}}</text>
     <text class="line dizzy" wx:if="{{dizzyLabel}}">{{dizzyLabel}}</text>
     <text class="line" wx:if="{{weather}}">天气 {{weather.temp_c}}°C · {{weather.icon}}</text>

@@ -2,6 +2,40 @@
   padding: 32rpx;
 }
 
+.brand {
+  margin-bottom: 28rpx;
+  text-align: center;
+}
+
+.brand-cn {
+  display: block;
+  font-size: 44rpx;
+  font-weight: 600;
+  letter-spacing: 8rpx;
+  color: #e8ecf0;
+}
+
+.brand-en {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+  letter-spacing: 2rpx;
+  color: #8a9aab;
+}
+
+.tagline {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #6d7d8f;
+}
+
+.hint.minor {
+  font-size: 22rpx;
+  color: #6d7d8f;
+}
+
 .card {
   background: #1a2332;
   border-radius: 24rpx;

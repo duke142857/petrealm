@@ -2,6 +2,7 @@
   <view class="card">
     <text class="label">我的宠·境 ID</text>
     <text class="id">{{realmId}}</text>
+    <text class="helper">好友用此 ID 找到你这一方小世界</text>
   </view>
 
   <view class="card">

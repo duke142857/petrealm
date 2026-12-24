@@ -18,6 +18,13 @@
   font-weight: 600;
   letter-spacing: 4rpx;
 }
+
+.helper {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: #6d7d8f;
+}
 .input {
   background: #0f1419;
   padding: 16rpx;
