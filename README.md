@@ -2,6 +2,8 @@
 
 微宠全栈工程：微信小程序 + HTTP API + 共享领域层 + 设备模拟器
 
+**版权：** 专有软件，保留一切权利。详见 [LICENSE](./LICENSE)（未经书面许可不得使用、复制或商用）。
+
 实现进度见 [docs/IMPLEMENTATION_STATUS.md](./docs/IMPLEMENTATION_STATUS.md)
 
 PRD 中 P3/Cut 项(合育、真微信支付、ESP32 量产固件等)仍以文档为准分批落地
