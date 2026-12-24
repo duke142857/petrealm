@@ -1,0 +1,26 @@
+<view class="page">
+  <view class="card ambient" wx:if="{{world.host_mode === 'bare_host'}}">
+    <text class="title">桌面模式</text>
+    <text class="sub">天气与时钟在方块上展示</text>
+    <text class="hint">device: {{world.device_id || '未绑机'}}</text>
+    <button class="btn primary" bindtap="goAdopt">接一只回家</button>
+    <button class="btn" bindtap="goBind">绑机 / 换设备</button>
+  </view>
+
+  <view class="card pet" wx:else>
+    <text class="title">{{pet.name}}</text>
+    <text class="sub">{{pet.species}} · {{pet.breed}} · 饥饿 {{pet.hunger}}</text>
+    <text class="line">心情 {{pet.mood}} · 清洁 {{pet.hygiene}} · {{pet.status}}</text>
+    <text class="line" wx:if="{{weather}}">天气 {{weather.temp_c}}°C · {{weather.icon}}</text>
+    <view class="actions">
+      <button class="btn primary" bindtap="onFeed">喂食</button>
+      <button class="btn" bindtap="onClean">打扫一下</button>
+    </view>
+  </view>
+
+  <button class="btn ghost" bindtap="onWeather">刷新天气</button>
+  <button class="btn ghost" bindtap="onRefresh">刷新状态</button>
+  <view class="tomb" wx:if="{{tombstones.length}}">
+    <text class="hint">墓碑 {{tombstones.length}} 座</text>
+  </view>
+</view>

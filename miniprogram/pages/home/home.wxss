@@ -1,0 +1,49 @@
+.page {
+  padding: 32rpx;
+}
+
+.card {
+  background: #1a2332;
+  border-radius: 24rpx;
+  padding: 40rpx;
+  margin-bottom: 32rpx;
+}
+
+.title {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 600;
+  margin-bottom: 16rpx;
+}
+
+.sub,
+.line,
+.hint {
+  display: block;
+  color: #9aa8b8;
+  margin-bottom: 12rpx;
+}
+
+.actions {
+  margin-top: 32rpx;
+  display: flex;
+  gap: 24rpx;
+}
+
+.btn {
+  flex: 1;
+  margin-top: 16rpx;
+  background: #2d3a4f;
+  color: #e8ecf0;
+}
+
+.btn.primary {
+  background: #3d8bfd;
+  color: #fff;
+}
+
+.btn.ghost {
+  background: transparent;
+  border: 1px solid #2d3a4f;
+  color: #9aa8b8;
+}

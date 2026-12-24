@@ -1,0 +1,22 @@
+.page {
+  padding: 32rpx;
+}
+
+.label {
+  display: block;
+  margin-bottom: 16rpx;
+  color: #9aa8b8;
+}
+
+.input {
+  background: #1a2332;
+  padding: 24rpx;
+  border-radius: 16rpx;
+  margin-bottom: 32rpx;
+  color: #e8ecf0;
+}
+
+.btn.primary {
+  background: #3d8bfd;
+  color: #fff;
+}

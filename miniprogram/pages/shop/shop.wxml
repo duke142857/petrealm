@@ -1,0 +1,9 @@
+<view class="page">
+  <block wx:for="{{skus}}" wx:key="sku">
+    <view class="card">
+      <text class="title">{{item.name}}</text>
+      <text class="sub">{{item.sku}} · ¥{{item.price_yuan}}</text>
+      <button class="btn primary" data-sku="{{item.sku}}" bindtap="onBuy">模拟购买</button>
+    </view>
+  </block>
+</view>

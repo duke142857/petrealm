@@ -1,0 +1,107 @@
+const api = require("../../services/api");
+const session = require("../../utils/session");
+const { newEventId } = require("../../utils/id");
+
+Page({
+  data: {
+    world: {},
+    pet: null,
+    weather: null,
+    tombstones: [],
+  },
+
+  onShow() {
+    this.ensureLogin()
+      .then(() => this.loadWorld())
+      .catch((err) => {
+        wx.showToast({ title: "请先完成登录", icon: "none" });
+        this.devLoginAndReload();
+      });
+  },
+
+  devLoginAndReload() {
+    const openId = `dev_${Date.now()}`;
+    return api.devLogin(openId).then((res) => {
+      session.setToken(res.token);
+      return this.loadWorld();
+    });
+  },
+
+  ensureLogin() {
+    if (session.getToken()) {
+      return Promise.resolve();
+    }
+    return this.devLoginAndReload();
+  },
+
+  loadWorld() {
+    return api.fetchWorld().then((res) => {
+      this.setData({
+        world: res.world,
+        pet: res.pet,
+        weather: res.world.weather_cache,
+        tombstones: res.tombstones || [],
+      });
+    });
+  },
+
+  onWeather() {
+    api
+      .refreshWeather("Shanghai")
+      .then((res) => {
+        this.setData({
+          world: res.world,
+          weather: res.world.weather_cache,
+        });
+      })
+      .catch(() => wx.showToast({ title: "天气失败", icon: "none" }));
+  },
+
+  onRefresh() {
+    this.loadWorld().catch(() => {
+      wx.showToast({ title: "刷新失败", icon: "none" });
+    });
+  },
+
+  goBind() {
+    wx.navigateTo({ url: "/pages/bind/bind" });
+  },
+
+  goAdopt() {
+    wx.navigateTo({ url: "/pages/adopt/adopt" });
+  },
+
+  onFeed() {
+    const pet = this.data.pet;
+    if (!pet) {
+      return;
+    }
+    const eventId = newEventId("feed");
+    api
+      .feedPet(eventId, pet.pet_id)
+      .then((res) => {
+        this.setData({ pet: res.pet });
+        wx.showToast({ title: "已喂食", icon: "success" });
+      })
+      .catch((err) => {
+        const msg = err && err.error === "bare_host_no_feed" ? "请先激活宠物" : "喂食失败";
+        wx.showToast({ title: msg, icon: "none" });
+      });
+  },
+
+  onClean() {
+    const pet = this.data.pet;
+    if (!pet) {
+      return;
+    }
+    api
+      .cleanPet(pet.pet_id, "full")
+      .then((res) => {
+        this.setData({ pet: res.pet });
+        wx.showToast({ title: "已打扫", icon: "success" });
+      })
+      .catch(() => {
+        wx.showToast({ title: "打扫失败", icon: "none" });
+      });
+  },
+});

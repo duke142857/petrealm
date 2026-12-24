@@ -1,0 +1,5 @@
+<view class="page">
+  <text class="label">设备 ID</text>
+  <input class="input" placeholder="扫码或手输 mock 设备号" value="{{deviceId}}" bindinput="onInput" />
+  <button class="btn primary" bindtap="onBind">确认绑定</button>
+</view>

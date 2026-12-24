@@ -1,0 +1,10 @@
+<view class="page" wx:if="{{pet}}">
+  <text class="line">状态 {{pet.status}} · 认知 {{pet.name_cognition}}</text>
+  <view class="actions">
+    <button class="btn" bindtap="onCome">过来</button>
+    <button class="btn" bindtap="onSit">坐下</button>
+    <button class="btn" bindtap="onMed">用药</button>
+    <button class="btn primary" bindtap="onWalk">遛弯 10 分钟</button>
+  </view>
+</view>
+<view class="empty" wx:else>请先激活宠物</view>

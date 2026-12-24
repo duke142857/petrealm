@@ -1,0 +1,34 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/play/play",
+    "pages/shop/shop",
+    "pages/bind/bind",
+    "pages/adopt/adopt"
+  ],
+  "window": {
+    "navigationBarTitleText": "微宠",
+    "navigationBarBackgroundColor": "#1a2332",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#0f1419"
+  },
+  "tabBar": {
+    "color": "#7a8a98",
+    "selectedColor": "#3d8bfd",
+    "backgroundColor": "#1a2332",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "家园"
+      },
+      {
+        "pagePath": "pages/play/play",
+        "text": "互动"
+      },
+      {
+        "pagePath": "pages/shop/shop",
+        "text": "商城"
+      }
+    ]
+  }
+}

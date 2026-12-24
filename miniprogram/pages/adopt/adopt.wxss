@@ -1,0 +1,8 @@
+@import "../bind/bind.wxss";
+
+.picker {
+  background: #1a2332;
+  padding: 24rpx;
+  border-radius: 16rpx;
+  margin-bottom: 32rpx;
+}

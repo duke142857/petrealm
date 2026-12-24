@@ -1,0 +1,11 @@
+<view class="page">
+  <text class="label">名字</text>
+  <input class="input" placeholder="1-12 字" value="{{name}}" bindinput="onName" />
+  <text class="label">物种</text>
+  <picker mode="selector" range="{{speciesLabels}}" value="{{speciesIndex}}" bindchange="onSpecies">
+    <view class="picker">{{speciesLabels[speciesIndex]}}</view>
+  </picker>
+  <text class="label">品种 SKU</text>
+  <input class="input" placeholder="例如 corgi / british_shorthair" value="{{breed}}" bindinput="onBreed" />
+  <button class="btn primary" bindtap="onActivate">激活品种包 (B1)</button>
+</view>

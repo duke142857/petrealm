@@ -1,0 +1,13 @@
+{
+  "name": "micropet",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "server"
+  ],
+  "scripts": {
+    "build:shared": "npm run build -w @micropet/shared",
+    "dev:server": "npm run dev -w @micropet/server",
+    "typecheck": "npm run build:shared && npm run typecheck -w @micropet/server"
+  }
+}
