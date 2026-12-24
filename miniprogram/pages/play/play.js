@@ -1,38 +1,60 @@
 const api = require("../../services/api");
+const { messageForError } = require("../../utils/userCopy");
+const { buildCommandCards } = require("../../utils/trainingCopy");
 
 Page({
-  data: { pet: null },
+  data: {
+    pet: null,
+    cognitionPct: 0,
+    commands: [],
+  },
 
-  onShow() {
-    api.fetchWorld().then((res) => {
-      this.setData({ pet: res.pet });
+  refreshPet(pet) {
+    const cognitionPct = Math.floor(pet.name_cognition || 0);
+    this.setData({
+      pet,
+      cognitionPct,
+      commands: buildCommandCards(pet),
     });
   },
 
-  run(fn) {
+  onShow() {
+    api
+      .fetchWorld()
+      .then((res) => {
+        if (res.pet) {
+          this.refreshPet(res.pet);
+        } else {
+          this.setData({ pet: null, commands: [] });
+        }
+      })
+      .catch(() => wx.showToast({ title: "加载失败", icon: "none" }));
+  },
+
+  onCommand(e) {
+    const id = e.currentTarget.dataset.id;
+    const row = this.data.commands.find((c) => c.id === id);
+    if (!row || !row.unlocked) {
+      wx.showToast({ title: row ? row.hint_zh : "尚未解锁", icon: "none" });
+      return;
+    }
     const pet = this.data.pet;
     if (!pet) {
       return;
     }
-    fn(pet.pet_id)
+    api
+      .commandPet(pet.pet_id, id)
       .then((res) => {
-        this.setData({ pet: res.pet });
-        wx.showToast({ title: "完成", icon: "success" });
+        this.refreshPet(res.pet);
+        const label = row.label_zh;
+        wx.showToast({ title: `${label} +1`, icon: "success" });
       })
-      .catch(() => wx.showToast({ title: "失败", icon: "none" }));
-  },
-
-  onCome() {
-    this.run((id) => api.commandPet(id, "come"));
-  },
-  onSit() {
-    this.run((id) => api.commandPet(id, "sit"));
-  },
-  onMed() {
-    this.run((id) => api.medicinePet(id));
-  },
-  onWalk() {
-    this.run((id) => api.walkPet(id, 10));
+      .catch((err) => {
+        wx.showToast({
+          title: messageForError(err && err.error),
+          icon: "none",
+        });
+      });
   },
 
   onStroke() {
@@ -43,8 +65,36 @@ Page({
     api
       .strokePet(pet.pet_id)
       .then((res) => {
-        this.setData({ pet: res.pet });
+        this.refreshPet(res.pet);
         wx.showToast({ title: "呼噜～", icon: "success" });
+      })
+      .catch(() => wx.showToast({ title: "失败", icon: "none" }));
+  },
+
+  onMed() {
+    const pet = this.data.pet;
+    if (!pet) {
+      return;
+    }
+    api
+      .medicinePet(pet.pet_id)
+      .then((res) => {
+        this.refreshPet(res.pet);
+        wx.showToast({ title: "已用药", icon: "success" });
+      })
+      .catch(() => wx.showToast({ title: "失败", icon: "none" }));
+  },
+
+  onWalk() {
+    const pet = this.data.pet;
+    if (!pet) {
+      return;
+    }
+    api
+      .walkPet(pet.pet_id, 10)
+      .then((res) => {
+        this.refreshPet(res.pet);
+        wx.showToast({ title: "遛完一圈", icon: "success" });
       })
       .catch(() => wx.showToast({ title: "失败", icon: "none" }));
   },

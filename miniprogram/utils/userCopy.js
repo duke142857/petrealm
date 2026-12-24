@@ -27,6 +27,9 @@ const USER_COPY_ZH = {
   guest_pet_mismatch: "串门的宠物对不上",
   device_unbound: "这台设备还没绑定到你的境",
   light_ok: "灯光已更新",
+  command_locked: "这条口令还没解锁，先多叫名字或练前置动作",
+  pet_unresponsive: "它现在不舒服或晕着，练不动",
+  unknown_command: "没有这个口令",
   http_error: "网络异常，请稍后再试",
 };
 

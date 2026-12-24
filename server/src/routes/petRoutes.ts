@@ -272,7 +272,7 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
     },
   );
 
-  app.post<{ Body: { pet_id: string; command: string } }>(
+  app.post<{ Body: { pet_id: string; command: string; training_boost?: boolean } }>(
     "/api/v1/pet/command",
     async (req, reply) => {
       const account_id = requireAccount(ctx, req, reply);
@@ -287,10 +287,27 @@ export function registerPetRoutes(app: FastifyInstance, ctx: AppContext) {
       if (!pet || pet.owner_id !== account_id) {
         return reply.code(404).send({ error: "pet_not_found" });
       }
-      const next = runCommand(pet, command);
+      const training_boost = req.body?.training_boost === true;
+      const { pet: next, outcome } = runCommand(pet, command, {
+        training_boost,
+      });
+      if (outcome === "locked") {
+        return reply.code(403).send({ error: "command_locked" });
+      }
+      if (outcome === "unresponsive") {
+        return reply.code(409).send({ error: "pet_unresponsive" });
+      }
+      if (outcome === "unknown") {
+        return reply.code(400).send({ error: "unknown_command" });
+      }
       ctx.store.pets.set(pet_id, next);
       ctx.persist();
-      return { pet: next, schema_version: SCHEMA_VERSION };
+      return {
+        pet: next,
+        command: command,
+        outcome,
+        schema_version: SCHEMA_VERSION,
+      };
     },
   );
 

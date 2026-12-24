@@ -1,11 +1,43 @@
 <view class="page" wx:if="{{pet}}">
-  <text class="line">状态 {{pet.status}} · 认知 {{pet.name_cognition}}</text>
-  <view class="actions">
-    <button class="btn primary" bindtap="onStroke">撸一下</button>
-    <button class="btn" bindtap="onCome">过来</button>
-    <button class="btn" bindtap="onSit">坐下</button>
-    <button class="btn" bindtap="onMed">用药</button>
-    <button class="btn primary" bindtap="onWalk">遛弯 10 分钟</button>
+  <view class="card cognition">
+    <text class="section-title">熟悉名字</text>
+    <text class="line">认名熟悉度 {{cognitionPct}}% · 越高解锁越多口令</text>
+    <view class="bar track">
+      <view class="bar fill cognition-fill" style="width: {{cognitionPct}}%;"></view>
+    </view>
+  </view>
+
+  <view class="card">
+    <text class="section-title">口令训练</text>
+    <text class="line minor">进度条满格表示这条动作很熟练；生病或晕眩时会练不动</text>
+    <block wx:for="{{commands}}" wx:key="id">
+      <view class="cmd-row {{item.unlocked ? '' : 'locked'}}">
+        <view class="cmd-head">
+          <text class="cmd-label">{{item.label_zh}}</text>
+          <text class="cmd-pct" wx:if="{{item.unlocked}}">{{item.proficiency}}%</text>
+          <text class="cmd-lock" wx:else>{{item.hint_zh}}</text>
+        </view>
+        <view class="bar track" wx:if="{{item.unlocked}}">
+          <view class="bar fill {{item.mastered ? 'mastered' : ''}}" style="width: {{item.proficiency}}%;"></view>
+        </view>
+        <button
+          class="btn mini {{item.unlocked ? 'primary' : 'ghost'}}"
+          size="mini"
+          data-id="{{item.id}}"
+          bindtap="onCommand"
+          disabled="{{!item.unlocked}}"
+        >练一次</button>
+      </view>
+    </block>
+  </view>
+
+  <view class="card">
+    <text class="section-title">陪伴</text>
+    <view class="actions">
+      <button class="btn" bindtap="onStroke">撸一下</button>
+      <button class="btn" bindtap="onMed">用药</button>
+      <button class="btn primary" bindtap="onWalk">遛弯 10 分钟</button>
+    </view>
   </view>
 </view>
-<view class="empty" wx:else>请先激活宠物</view>
+<view class="empty" wx:else>请先接宠物回家，再来练口令</view>
